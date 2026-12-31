@@ -2,8 +2,8 @@
 /**
  * Open a Gate: your own key behind the gate, for PHP
  *
- * Not needed to visit others, only when the worlds you visit
- * shall see your five signs, or when the browser shall talk to nobody but your own server.
+ * You do not need it to visit others. It is for two cases: the worlds you visit are to see your
+ * five signs, or the browser is to talk to nobody but your own server.
  *
  *   <open-a-gate server="/gate.php"></open-a-gate>
  *
@@ -11,8 +11,8 @@
  *   POST gate.php?passes   {"to": "PXBQP", "code": "K7Q2-M9TD"}
  *   GET  gate.php          a bare page with the gate on it, to try it
  *
- * Put your key into key.txt in a folder that is NOT below your web folder, and name that
- * folder in $folder below.
+ * Put your key into key.txt in a folder that is NOT below your web folder, name that folder
+ * in $folder below, and say in allowed() who may use this.
  *
  * @requires    PHP 8.1+ with cURL
  * @author      Marcopolo
@@ -27,6 +27,16 @@ declare(strict_types=1);
 $folder = getenv('OPENAGATE_FOLDER') ?: dirname($_SERVER['DOCUMENT_ROOT']) . '/openagate';
 $network = getenv('OPENAGATE_NETWORK') ?: 'https://openagate.com';
 $key = trim((string) @file_get_contents("$folder/key.txt"));
+
+/**
+ * Whoever gets through here visits in your name and uses up your tries. So it is closed until
+ * you say who may: ask your own sign-in, like isset($_SESSION['user']). As it stands, it lets
+ * in whoever your web server has signed in, and everybody only with OPENAGATE_OPEN=yes.
+ */
+function allowed(): bool
+{
+    return ($_SERVER['REMOTE_USER'] ?? '') !== '' || getenv('OPENAGATE_OPEN') === 'yes';
+}
 
 /** One call to the network. @return array<string, mixed>|null null when it did not answer */
 function network(string $method, string $path, ?array $body = null): ?array
@@ -56,10 +66,16 @@ function answer(array $data, int $status = 200): never
 
 const SILENCE = ['error' => 'The network does not answer. Try again later.'];
 
+if (!allowed()) {
+    answer(['error' => 'This gate is not open to you. Its owner says in allowed() who may use it.'], 403);
+}
+
 if (isset($_GET['gates'])) {
     $file = "$folder/book.json";
     $book = json_decode((string) @file_get_contents($file), true);
-    if (!$book || filemtime($file) < time() - 600) {
+    $age = $book ? time() - filemtime($file) : PHP_INT_MAX;
+    // After a silence it asks again in a minute at the earliest.
+    if ($age >= 600 && (int) @filemtime("$folder/silent") < time() - 60) {
         $new = network('GET', '/api/gates');
         if (isset($new['gates'])) {
             // The way into a private world comes with its pass. Its address is not for the page.
@@ -69,14 +85,18 @@ if (isset($_GET['gates'])) {
                 }
             }
             unset($w);
-            $book = $new;
-            file_put_contents($file, json_encode($book), LOCK_EX);
+            file_put_contents($file, json_encode($new), LOCK_EX);
+            answer($new);
         } elseif (isset($new['error'])) {
             answer($new, 502);
         }
-        // No answer: the last phone book is better than none.
+        touch("$folder/silent");
     }
-    answer($book ?: SILENCE, $book ? 200 : 502);
+    // Nobody answers: the last phone book counts for a week, and it says how old it is.
+    if (!$book || $age >= 604800) {
+        answer(SILENCE, 502);
+    }
+    answer($age < 600 ? $book : $book + ['old' => $age]);
 }
 
 if (isset($_GET['passes'])) {

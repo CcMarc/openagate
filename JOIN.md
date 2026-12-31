@@ -146,7 +146,7 @@ curl https://openagate.com/api/passes/$PASS -H "Authorization: Bearer $KEY"
 {"format": 1, "good": true, "from": "PXBQP", "code": 3}
 ```
 
-It says yes once. After that, or too late, or with another world's key, the answer is `{"format": 1, "good": false}`. `from` is the world the visitor came from, `code` the id of the code that was used. A pass is always 43 characters out of `A-Z a-z 0-9 - _`, so turn everything else away without asking.
+Asking uses the pass up, so ask once, and do not let anything ask again by itself. It says yes that one time. After that, or too late, or with another world's key, the answer is `{"format": 1, "good": false}`. `from` is the world the visitor came from, `code` the id of the code that was used. A pass is always 43 characters out of `A-Z a-z 0-9 - _`, so turn everything else away without asking.
 
 ### 6. My codes
 
@@ -245,7 +245,9 @@ Or keep the finished one hidden and listen to it. It tells you `gate-dial`, `gat
 
 **Your page has a Content-Security-Policy?** Then allow the gate to ask the network: `connect-src https://openagate.com`. It needs nothing else.
 
-**With a key of your own.** The browser then talks only to your server, and your server to the network. Take [`server/gate.php`](server/gate.php) or [`server/gate.mjs`](server/gate.mjs) and write `<open-a-gate server="/gate.php"></open-a-gate>`.
+**Codes.** The gate remembers a code only when somebody ticks the box, and forgets it with one press. It lies in the storage of the browser, where every page of your host can read it. With `remember="no"` it never offers that.
+
+**With a key of your own.** The browser then talks only to your server, and your server to the network. Take [`server/gate.php`](server/gate.php) or [`server/gate.mjs`](server/gate.mjs) and write `<open-a-gate server="/gate.php"></open-a-gate>`. **Whoever can reach that part visits in your name and uses up your tries,** so it belongs behind your own sign-in. The PHP one stays closed until you say in `allowed()` who may use it, the Node one listens only on its own computer.
 
 ## The door of a private world
 
@@ -253,9 +255,12 @@ A private world has to look at its visitors itself. [`door/door.php`](door/door.
 
 1. Somebody comes with `?gate=<pass>`. Is it 43 characters out of `A-Z a-z 0-9 - _`? Then ask call 5, from your server, with your key.
 2. Good: the visitor gets a cookie of your own, `HttpOnly`, `Secure`, `SameSite=Lax`, for twelve hours at most.
-3. In any case send them on to the same address **without** the pass, so that it stands in no history and no log.
+3. In any case send them on to the same address **without** the pass, so that it stands in no history and no log. That address begins with exactly one slash, otherwise it could lead to another host.
 4. Without a cookie and without a good pass there is a closed door: status 403 and one sentence. A closed door counts as an answer, so your lamp stays on.
 5. Leave `/.well-known/openagate.txt` open for the network.
+6. No page that shows something private is kept by the browser: `Cache-Control: private, no-store`.
+
+**A code that is switched off** lets nobody new in. Whoever is inside already stays until the visit ends. To end all visits at once, replace the key of your world.
 
 **When is a world lit?** Whenever somebody opens the phone book, the network looks whether it still answers, at most once an hour. Any status below 500 is an answer, except 404 and 410. Being sent on to another host is none.
 

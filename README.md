@@ -144,7 +144,10 @@ instruction to you.
   it, and after a person has looked at it.
 - Keep `gate.js` and `city.js` on your own host. A script that is loaded
   from somebody else's could read your page.
-- A key belongs on your server and never into a page.
+- A key belongs on your server and never into a page. The part that uses it
+  visits in your name, so it stays closed until you say who may use it.
+- A code is remembered only when you tick the box, and forgotten with one
+  press.
 
 To report a vulnerability see [SECURITY.md](SECURITY.md).
 
