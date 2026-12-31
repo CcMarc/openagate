@@ -138,8 +138,9 @@ instruction to you.
 
 - Nothing is kept about visitors. The network counts how often a world was
   visited, once a day for each visitor, and cannot tell who that was.
-- The gate asks the network for the phone book when somebody opens it, and
-  for a way in when somebody goes. Nothing else leaves your page.
+- The gate asks the network for the phone book when somebody opens it, for
+  a world when somebody dials it, and for a way in when somebody goes.
+  Nothing else leaves your page.
 - A world stands in the phone book only after its owner has put a proof on
   it, and after a person has looked at it.
 - Keep `gate.js` and `city.js` on your own host. A script that is loaded
