@@ -77,7 +77,7 @@ Or do it yourself:
    ```
 
 3. Open the page, press the gate and try the test world. Its address is
-   `0000H` and its code is `TEST-0000`.
+   `0000H` and its code is `TEST-GATE`.
 
 Colors, light and events are described at the top of the file. If your
 page has a Content-Security-Policy, allow
@@ -124,7 +124,7 @@ one question.
   host, never load it from another one. Put the two lines where the gate
   fits. If the place has a look of its own, make the gate fit in: set its
   colors, or draw another one with `Network`, `sign()` and `skyline()`
-  from the same file. Try it with `0000H` and `TEST-0000`.
+  from the same file. Try it with `0000H` and `TEST-GATE`.
 - **A city.** Read [CITY.md](CITY.md), look at what is there, and suggest
   which parts become buildings before you write anything.
 - **Their world for others to visit.** Read [WORLD.md](WORLD.md) first.

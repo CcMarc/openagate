@@ -89,7 +89,7 @@ curl https://openagate.com/api/gates
    "url": "https://city.harborview.example/", "door": "open", "color": "#ff7a59",
    "version": "2.4", "news": "The lighthouse keeper has a dog now",
    "changed": "2027-01-04T15:00:00Z", "lit": true},
-  {"address": "0000H", "name": "Test world", "line": "Always there, always lit. Its code is TEST-0000",
+  {"address": "0000H", "name": "Test world", "line": "Always there, always lit. Its code is TEST-GATE",
    "door": "code", "color": "#ffb52e", "version": "1", "news": "Tells you which world you came from",
    "changed": "2027-01-01T00:00:00Z", "lit": true}
 ]}
@@ -119,7 +119,7 @@ A new `url` needs a new proof. Until it is found the old one stays in the phone 
 ### 4. A pass
 
 ```sh
-curl https://openagate.com/api/passes -H 'Content-Type: application/json' -d '{"to": "0000H", "code": "TEST-0000"}'
+curl https://openagate.com/api/passes -H 'Content-Type: application/json' -d '{"to": "0000H", "code": "TEST-GATE"}'
 ```
 
 ```json
@@ -219,7 +219,7 @@ To check your own version:
 | `harbor-view.example` | `14BEQ` | `PAMBP` |
 | `example.com/city` | `BEZA7` | `JM77K` |
 
-`0000H` is the test world. It is always there and always lit, its code is `TEST-0000`, and it tells you which world you came from.
+`0000H` is the test world. It is always there and always lit, its code is `TEST-GATE`, and it tells you which world you came from.
 
 ## A gate of your own
 

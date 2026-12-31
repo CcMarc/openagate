@@ -674,7 +674,7 @@ export class OpenAGate extends HTMLElement {
       autocomplete: 'off',
       spellcheck: false,
       placeholder: 'K7Q2-M9TD',
-      value: known ?? (world.address === '0000H' ? 'TEST-0000' : ''),
+      value: known ?? (world.address === '0000H' ? 'TEST-GATE' : ''),
     });
     const keep = el('input', { type: 'checkbox' });
     const press = el('button', { type: 'submit', className: 'press', textContent: 'Open' });

@@ -23,7 +23,7 @@ or shows what it should not? [Open an issue](https://github.com/CcMarc/openagate
 with its five signs. It can be taken out at once.
 
 Please do not try things on other people's worlds. For testing there is
-`0000H`, with the code `TEST-0000`.
+`0000H`, with the code `TEST-GATE`.
 
 ## Supported versions
 
