@@ -25,5 +25,5 @@ You built a gate that looks like nothing in this repository, or a city, or both?
 ## Before you send it
 
 - **Nothing real is in there.** No names, no hosts, no paths, no keys, neither in the files nor in the picture. [WORLD.md](../WORLD.md) has a list of what to look for. Check the history of your branch too, a file that was deleted is still in it.
-- **It is yours to give.** What you send in is under the [MIT license](../LICENSE) like everything here.
+- **It is yours to give.** What you send in is under the [MIT license](../LICENSE.md) like everything here.
 - **It does no harm.** It loads nothing from other hosts, and it opens other worlds in a tab of their own.

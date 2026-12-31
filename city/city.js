@@ -1,14 +1,26 @@
-// A small city of your own system: every agent, tool and store is a building, its lights say
-// whether it works right now, and what moves between them drives through the streets. The gate
-// to the other worlds stands at the quay. One file, no packages:
-//
-//   <script type="module" src="gate.js"></script>
-//   <script type="module" src="city.js"></script>
-//   <my-city src="city.json" every="10"></my-city>
-//
-// Everything in it comes from city.json, which CITY.md explains. Your system writes that file,
-// or a script in the page calls set() with the same object. every: seconds until it is read again.
-// It is a start and not a frame: change the buildings, the colors, the streets, all of it.
+/**
+ * Open a Gate: the starter city
+ *
+ * A small city of your own system: every agent, tool and store is a building, its lights say
+ * whether it works right now, and what moves between them drives through the streets. The gate
+ * to the other worlds stands at the quay. One file, no packages:
+ *
+ *   <script type="module" src="gate.js"></script>
+ *   <script type="module" src="city.js"></script>
+ *   <my-city src="city.json" every="10"></my-city>
+ *
+ * Everything in it comes from city.json, which CITY.md explains. Your system writes that file,
+ * or a script in the page calls set() with the same object. every: seconds until it is read again.
+ * It is a start and not a frame: change the buildings, the colors, the streets, all of it.
+ *
+ * @requires    A current browser. No packages
+ * @author      Marcopolo
+ * @copyright   2026
+ * @license     MIT License - https://github.com/CcMarc/openagate/blob/main/LICENSE.md
+ * @version     1.0.0
+ * @updated     12-31-2026
+ * @github      https://github.com/CcMarc/openagate
+ */
 
 const STATES = { working: 'Working', quiet: 'Quiet', waiting: 'Waits for you', broken: 'Stopped' };
 const KINDS = { agent: '#4a90a4', people: '#b4604a', store: '#5f8a6a', works: '#a5813f', outside: '#66759a' };
@@ -16,6 +28,8 @@ const LOT = 1.7, ROAD = .66, SLAB = .55, PIER = 1.5;
 
 const still = matchMedia('(prefers-reduced-motion: reduce)'), dark = matchMedia('(prefers-color-scheme: dark)');
 const el = (tag, set = {}, ...inside) => { const n = Object.assign(document.createElement(tag), set); n.append(...inside.filter(x => x !== null)); return n; };
+/** Puts these in, but only if they are not in there already: whoever is on one with the keyboard stays there. */
+const fill = (box, nodes) => { if (nodes.length !== box.children.length || nodes.some((n, i) => n !== box.children[i])) box.replaceChildren(...nodes); };
 const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
 const mix = (a, b, part) => { const x = rgb(a), y = rgb(b); return '#' + x.map((v, i) => Math.round(v * (1 - part) + y[i] * part).toString(16).padStart(2, '0')).join(''); };
 const dice = text => { let a = [...text].reduce((n, c) => Math.imul(n ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261); return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -33,11 +47,13 @@ sheet.replaceSync(`
 .head { position: absolute; left: 20px; top: 16px; max-width: min(38%, 26rem); text-shadow: 0 1px 6px rgb(4 16 22 / .6); } :host(.day) .head { text-shadow: 0 1px 6px rgb(255 255 255 / .7); } h2 { font-size: 1.4rem; line-height: 1.2; }
 .label { position: absolute; transform: translate(-50%, -100%); display: inline-flex; align-items: center; gap: 6px; border: 0; border-radius: 3px; padding: 4px 8px; min-height: 26px; background: color-mix(in srgb, var(--paper) 86%, transparent); color: var(--ink); font-size: .82rem; line-height: 1.2; white-space: nowrap; cursor: pointer; }
 .label:hover, .label[aria-pressed="true"] { background: var(--ink); color: var(--paper); z-index: 2; } .label svg { width: 10px; height: 10px; flex: none; } .label.tight { padding: 4px 8px; gap: 0; } .label.tight:not(:hover, :focus-visible, [aria-pressed="true"]) .name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .label.tight:is(:hover, :focus-visible, [aria-pressed="true"]) { gap: 6px; }
+.label.gone { background: var(--paper); outline: 1.5px dashed currentColor; outline-offset: -1.5px; } .label.gone svg { opacity: 0; }
 .label.gate { background: var(--lamp); color: #1a2226; font-weight: 650; font-size: .95rem; padding: 7px 12px; z-index: 3; } .label.gate:hover { background: #ffd27a; color: #1a2226; }
 .card { position: absolute; right: 16px; top: 16px; width: min(20rem, calc(100% - 32px)); background: var(--paper); border-top: 3px solid var(--lamp); border-radius: 3px; padding: 12px 14px; display: grid; gap: 4px; z-index: 4; } .card[hidden] { display: none; } .card small { color: var(--soft); font-size: .9em; } .card a { color: inherit; }
 .panel { position: absolute; inset: 0; overflow: auto; background: color-mix(in srgb, var(--paper) 93%, transparent); padding: 18px; z-index: 5; display: grid; gap: 12px; align-content: start; } .panel[hidden] { display: none; }
 .back { justify-self: start; border: 1.5px solid currentColor; background: none; border-radius: 3px; padding: 8px 14px; min-height: 40px; cursor: pointer; }
-ul { list-style: none; margin: 0; padding: 0; background: var(--paper); display: none; } li button { width: 100%; display: grid; grid-template-columns: 12px minmax(0, 1fr); gap: 0 10px; align-items: center; text-align: left; padding: 11px 16px; border: 0; border-top: 1px solid color-mix(in srgb, var(--ink) 16%, var(--paper)); background: none; cursor: pointer; } li span { grid-column: 2; color: var(--soft); font-size: .92em; } li svg { width: 12px; height: 12px; }
+ul { list-style: none; margin: 0; padding: 0; background: var(--paper); display: none; } li button { width: 100%; display: grid; grid-template-columns: 12px minmax(0, 1fr); gap: 0 10px; align-items: center; text-align: left; padding: 11px 16px; border: 0; border-top: 1px solid color-mix(in srgb, var(--ink) 16%, var(--paper)); background: none; cursor: pointer; } li button span { grid-column: 2; color: var(--soft); font-size: .92em; } li svg { width: 12px; height: 12px; } li.gone { outline: 1.5px dashed var(--soft); outline-offset: -4px; } li button[aria-expanded="true"] { background: color-mix(in srgb, var(--ink) 9%, var(--paper)); }
+.more { display: grid; gap: 6px; padding: 4px 16px 14px 38px; background: color-mix(in srgb, var(--ink) 9%, var(--paper)); } .more[hidden] { display: none; } .more small { color: var(--soft); font-size: .92em; } .more a { color: inherit; justify-self: start; padding: 6px 0; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .near .head, .near .card { display: none; }
 @container (max-width: 720px) { .scene { aspect-ratio: 1 / 1; } .scene.in { aspect-ratio: auto; background: var(--paper); } .in .view { display: none; } .in .panel { position: static; } .in + ul { display: none; } .label:not(.gate) { display: none; } ul { display: block; } .head { left: 14px; top: 12px; max-width: 80%; } h2 { font-size: 1.15rem; } .card { display: none; } }
@@ -53,7 +69,7 @@ const mark = state => ({
 
 export class MyCity extends HTMLElement {
   static observedAttributes = ['light'];
-  #parts = []; #moves = []; #frame = 0; #seen = true; #last = 0;
+  #parts = []; #moves = []; #gone = new Set(); #frame = 0; #seen = true; #last = 0;
 
   attributeChangedCallback() { this.shadowRoot && this.#light(); }
   #light() {
@@ -95,9 +111,18 @@ export class MyCity extends HTMLElement {
   set(city) {
     this.city = city;
     const parts = (city.parts ?? []).slice(0, 60).map(p => ({ line: '', news: '', kind: 'agent', ...p, id: String(p.id), name: String(p.name ?? p.id), size: Math.min(5, Math.max(1, Number(p.size) || 2)), state: p.state in STATES ? p.state : 'quiet' }));
+    for (const p of parts) p.needs = [].concat(p.needs ?? []).map(String).filter(id => id !== p.id && parts.some(q => q.id === id));
     this.#moves = (city.moves ?? []).slice(0, 24).map(m => ({ ...m, key: `${m.from} ${m.to} ${m.line}` })).filter(m => parts.some(p => p.id === m.from) && parts.some(p => p.id === m.to) && m.from !== m.to).map(m => ({ ...m, at: this.#moves.find(o => o.key === m.key)?.at ?? 0 }));
     this.#parts = parts;
     this.#words(); this.#build();
+  }
+
+  /** Everything that stops when this one stops, however far away it stands. */
+  #without(id) {
+    const gone = new Set(id == null ? [] : [id]);
+    for (const at of gone) for (const p of this.#parts) if (p.needs.includes(at)) gone.add(p.id);
+    gone.delete(id);
+    return gone;
   }
 
   // Where everything stands ----------------------------------------------------------------------------
@@ -121,7 +146,7 @@ export class MyCity extends HTMLElement {
     this.canvas.width = Math.round(box.width * this.dpr); this.canvas.height = Math.round(box.height * this.dpr);
     this.c = this.night ? NIGHT : DAY;
     this.ground = this.#still([0, 0, box.width, box.height], ctx => this.#ground(ctx)).still;
-    const around = (p, up) => { const [x, y] = this.P(p.x, p.y); return [x - 1.3 * s, y - up * s, 2.6 * s, (up + 1.1) * s]; }, [gx, gy] = this.P(right, 1.9);
+    const around = this.around = (p, up) => { const [x, y] = this.P(p.x, p.y); return [x - 1.3 * s, y - up * s, 2.6 * s, (up + 1.1) * s]; }, [gx, gy] = this.P(right, 1.9);
     this.items = [...this.#parts.map(p => ({ depth: p.x + p.y, p, ...this.#still(around(p, this.#height(p) + .4), ctx => this.#building(ctx, p)) })), ...(g.parks ?? []).map(p => ({ depth: p.x + p.y, ...this.#still(around(p, 1.6), ctx => this.#park(ctx, p)) })), { depth: right + 3, ...this.#still([gx - 2.4 * s, gy - 4.6 * s, 4.8 * s, 7.4 * s], ctx => this.#gate(ctx)) }];
     this.#label(); this.#draw(0); this.#run();
   }
@@ -252,12 +277,13 @@ export class MyCity extends HTMLElement {
     const ctx = this.canvas.getContext('2d'), k = this.dpr;
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(this.ground, 0, 0);
     ctx.setTransform(k, 0, 0, k, 0, 0);
-    const trucks = this.#moves.map(m => this.#truck(ctx, m)).filter(Boolean);
+    const gone = this.#gone, trucks = this.#moves.filter(m => !gone.has(m.from) && !gone.has(m.to)).map(m => this.#truck(ctx, m)).filter(Boolean);
     for (const item of [...this.items, ...trucks].sort((a, b) => a.depth - b.depth)) {
       if (item.draw) { item.draw(); continue; }
-      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(item.still, ...item.at); ctx.setTransform(k, 0, 0, k, 0, 0);
-      const p = item.p;
-      if (!p) continue;
+      const p = item.p, off = p && gone.has(p.id);
+      if (off) item.off ??= this.#still(this.around(p, this.#height(p) + .4), to => this.#building(to, { ...p, state: 'broken' })).still;
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(off ? item.off : item.still, ...item.at); ctx.setTransform(k, 0, 0, k, 0, 0);
+      if (!p || off) continue;
       if (p.kind === 'works' && p.state === 'working') for (let i = 0; i < 4; i++) { const t = ((time / 3200 + i / 4) % 1), [a, b] = this.P(p.smoke[0], p.smoke[1], p.smoke[2] + t * 1.1); ctx.globalAlpha = .34 * (1 - t); ctx.fillStyle = this.night ? '#a5bfc4' : '#ffffff'; ctx.beginPath(); ctx.arc(a + t * this.s * .3, b, this.s * (.08 + t * .16), 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
       const color = { working: '#3fd38b', waiting: '#f2a01d', broken: '#ff5a4d' }[p.state];
       if (color) { const at = this.P(p.x, p.y, p.top), beat = p.state === 'waiting' && !still.matches ? .55 + .45 * Math.sin(time / 420) : 1; this.#glow(ctx, at, p.state === 'working' ? .3 : .55, color, .75 * beat); ctx.fillStyle = color; ctx.beginPath(); ctx.arc(...at, Math.max(1.8, this.s * .05), 0, 7); ctx.fill(); }
@@ -285,8 +311,13 @@ export class MyCity extends HTMLElement {
     const say = (n, one, many) => `${n} ${n === 1 ? one : many}`, count = s => this.#parts.filter(p => p.state === s).length;
     this.title2.textContent = this.city.name ?? 'My city';
     this.sum.textContent = [`${count('working')} of ${this.#parts.length} at work`, count('waiting') ? `${say(count('waiting'), 'waits', 'wait')} for you` : '', count('broken') ? `${count('broken')} stopped` : '', this.#moves.length ? `${this.#moves.length} on the road` : ''].filter(Boolean).join(', ');
-    this.list.replaceChildren(...this.#parts.map(p => { const b = el('button', { type: 'button' }, el('b', { textContent: p.name }), el('span', { textContent: [STATES[p.state], p.news || p.line].filter(Boolean).join('. ') })); b.insertAdjacentHTML('afterbegin', mark(p.state)); if (p.link) b.addEventListener('click', () => this.#go(p.link)); else b.disabled = true; return el('li', {}, b); }));
-    if (this.open) this.#show(this.open);
+    const had = new Map([...this.list.children].map(n => [n.dataset.id, n]));
+    fill(this.list, this.#parts.map(p => {
+      const li = had.get(p.id) ?? el('li', {}, el('button', { type: 'button' }), el('div', { className: 'more', hidden: true })), [b] = li.children;
+      li.dataset.id = p.id; b.innerHTML = mark(p.state); b.append(el('b', { textContent: p.name }), el('span', { textContent: [STATES[p.state], p.news].filter(Boolean).join('. ') })); b.onclick = () => this.#show(this.open === p.id ? null : p.id);
+      return li;
+    }));
+    this.#tell();
   }
   #label() {
     if (!this.P) return;
@@ -294,12 +325,12 @@ export class MyCity extends HTMLElement {
     const gate = this.gateLabel ??= (() => { const b = el('button', { type: 'button', className: 'label gate', textContent: 'Open a Gate' }); b.addEventListener('click', () => this.enter()); return b; })();
     place(gate, this.gateTop, 62);
     const had = new Map([...this.labels.children].filter(n => n.dataset.id).map(n => [n.dataset.id, n]));
-    this.labels.replaceChildren(...this.#parts.map(p => {
+    fill(this.labels, [...this.#parts.map(p => {
       const b = had.get(p.id) ?? el('button', { type: 'button', className: 'label' });
-      b.dataset.id = p.id; b.className = 'label'; b.innerHTML = mark(p.state); b.append(el('span', { className: 'name', textContent: p.name }), el('span', { className: 'sr', textContent: `, ${STATES[p.state]}` })); b.setAttribute('aria-pressed', String(this.open === p.id)); b.onclick = () => this.#show(this.open === p.id ? null : p.id);
+      b.dataset.id = p.id; b.className = this.#gone.has(p.id) ? 'label gone' : 'label'; b.innerHTML = mark(p.state); b.append(el('span', { className: 'name', textContent: p.name }), el('span', { className: 'sr', textContent: `, ${STATES[p.state]}` })); b.setAttribute('aria-pressed', String(this.open === p.id)); b.onclick = () => this.#show(this.open === p.id ? null : p.id);
       const [x, y] = this.P(p.x, p.y, p.top + .16); place(b, [x, y]);
       return b;
-    }), gate);
+    }), gate]);
     // Where two names would stand on each other, one keeps only its mark until somebody points at it.
     const words = [gate, ...this.#parts.map((p, i) => [p, this.labels.children[i]]).sort(([a], [b]) => (a.state === 'quiet') - (b.state === 'quiet')).map(([, b]) => b)], placed = [this.title2.getBoundingClientRect(), this.sum.getBoundingClientRect()];
     if (!this.scene.classList.contains('near')) for (const b of words) {
@@ -308,15 +339,26 @@ export class MyCity extends HTMLElement {
       placed.push(b.getBoundingClientRect());
     }
   }
-  #show(id) {
-    this.open = id; const p = this.#parts.find(q => q.id === id);
-    for (const b of this.labels.children) if (b.dataset.id) b.setAttribute('aria-pressed', String(b.dataset.id === id));
-    this.card.hidden = !p; if (!p) return;
-    const on = this.#moves.filter(m => m.from === id || m.to === id).map(m => { const other = this.#parts.find(q => q.id === (m.from === id ? m.to : m.from)); return el('small', { textContent: `On the road ${m.from === id ? 'to' : 'from'} ${other.name}: ${m.line ?? ''}` }); });
-    const link = p.link ? el('a', { href: p.link, textContent: 'Open it' }) : null;
-    this.card.replaceChildren(...[el('b', { textContent: p.name }), el('span', { textContent: p.line }), el('small', { textContent: [STATES[p.state], p.news].filter(Boolean).join('. ') }), ...on, link].filter(Boolean));
+  /** What there is to say about a part: what it is for, what it needs, what needs it, what is on the road. */
+  #facts(p) {
+    const name = id => this.#parts.find(q => q.id === id).name, small = textContent => el('small', { textContent });
+    return [
+      p.line ? el('span', { textContent: p.line }) : null,
+      p.needs.length ? small(`Needs ${p.needs.map(name).join(', ')}`) : null,
+      this.#gone.size ? small(`Stops without it: ${[...this.#gone].map(name).join(', ')}`) : null,
+      ...this.#moves.filter(m => m.from === p.id || m.to === p.id).map(m => small(`On the road ${m.from === p.id ? `to ${name(m.to)}` : `from ${name(m.from)}`}: ${m.line ?? ''}`)),
+      /^(https?:|\/|\.|#)/.test(p.link ?? '') ? el('a', { href: p.link, textContent: 'Open it' }) : null,
+    ].filter(Boolean);
   }
-  #go(link) { if (/^(https?:|\/|\.|#)/.test(link)) location.href = link; }
+  #show(id) { this.open = id; this.#tell(); if (this.items) this.#draw(performance.now()); }
+  #tell() {
+    const p = this.#parts.find(q => q.id === this.open);
+    this.open = p?.id ?? null; this.#gone = this.#without(this.open);
+    for (const b of this.labels.children) if (b.dataset.id) { b.setAttribute('aria-pressed', String(b.dataset.id === this.open)); b.classList.toggle('gone', this.#gone.has(b.dataset.id)); }
+    for (const li of this.list.children) { const on = li.dataset.id === this.open, [b, more] = li.children; b.setAttribute('aria-expanded', String(on)); li.classList.toggle('gone', this.#gone.has(li.dataset.id)); more.hidden = !on; more.replaceChildren(...on ? this.#facts(p) : []); }
+    this.card.hidden = !p;
+    if (p) this.card.replaceChildren(el('b', { textContent: p.name }), el('small', { textContent: [STATES[p.state], p.news].filter(Boolean).join('. ') }), ...this.#facts(p));
+  }
 
   /** Up to the gate, and the phone book opens. */
   enter() {

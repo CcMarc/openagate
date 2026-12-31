@@ -1,6 +1,8 @@
 <?php
 /**
- * Your own key behind the gate. Not needed to visit others, only when the worlds you visit
+ * Open a Gate: your own key behind the gate, for PHP
+ *
+ * Not needed to visit others, only when the worlds you visit
  * shall see your five signs, or when the browser shall talk to nobody but your own server.
  *
  *   <open-a-gate server="/gate.php"></open-a-gate>
@@ -9,8 +11,16 @@
  *   POST gate.php?passes   {"to": "PXBQP", "code": "K7Q2-M9TD"}
  *   GET  gate.php          a bare page with the gate on it, to try it
  *
- * Needs PHP 8.1 with curl. Put your key into key.txt in a folder that is NOT below your web
- * folder, and name that folder here:
+ * Put your key into key.txt in a folder that is NOT below your web folder, and name that
+ * folder in $folder below.
+ *
+ * @requires    PHP 8.1+ with cURL
+ * @author      Marcopolo
+ * @copyright   2026
+ * @license     MIT License - https://github.com/CcMarc/openagate/blob/main/LICENSE.md
+ * @version     1.0.0
+ * @updated     12-31-2026
+ * @github      https://github.com/CcMarc/openagate
  */
 declare(strict_types=1);
 

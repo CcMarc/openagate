@@ -1,22 +1,34 @@
-// A gate for your own environment: you press it, pick a world, five lamps go on, it opens, and
-// you are in somebody else's world. One file, no packages, no server, no key:
-//
-//   <script type="module" src="gate.js"></script>
-//   <open-a-gate></open-a-gate>
-//
-// Keep this file on your own host. A script that is loaded from somebody else's could read your page.
-//
-// What it does on the network (JOIN.md has the calls): it asks for the phone book when somebody
-// opens the gate, sends a code when somebody types one, and says which open world was entered, so
-// that visits can be counted. Nothing else leaves your page.
-//
-//   server="/gate.php"   ask your own server instead, which has your key (server/ in the repository)
-//   light="night"        night or day, otherwise as the device is set
-//   open                 the phone book is open from the start
-//
-// Colors: --gate-lamp, --gate-leaf, --gate-stone, --gate-paper, --gate-ink. The font is that of your page.
-// Your own gate (a ring, a door in a 3D scene): take Network, sign() and skyline() from here and
-// draw the rest yourself, or listen to this one: gate-dial, gate-lamp, gate-open, gate-go.
+/**
+ * Open a Gate: the gate
+ *
+ * Something for your own environment: you press it, pick a world, five lamps go on, it opens, and
+ * you are in somebody else's world. One file, no packages, no server, no key:
+ *
+ *   <script type="module" src="gate.js"></script>
+ *   <open-a-gate></open-a-gate>
+ *
+ * Keep this file on your own host. A script that is loaded from somebody else's could read your page.
+ *
+ * What it does on the network (JOIN.md has the calls): it asks for the phone book when somebody
+ * opens the gate, sends a code when somebody types one, and says which open world was entered, so
+ * that visits can be counted. Nothing else leaves your page.
+ *
+ *   server="/gate.php"   ask your own server instead, which has your key (server/ in the repository)
+ *   light="night"        night or day, otherwise as the device is set
+ *   open                 the phone book is open from the start
+ *
+ * Colors: --gate-lamp, --gate-leaf, --gate-stone, --gate-paper, --gate-ink. The font is that of your page.
+ * Your own gate (a ring, a door in a 3D scene): take Network, sign() and skyline() from here and
+ * draw the rest yourself, or listen to this one: gate-dial, gate-lamp, gate-open, gate-go.
+ *
+ * @requires    A current browser. No packages
+ * @author      Marcopolo
+ * @copyright   2026
+ * @license     MIT License - https://github.com/CcMarc/openagate/blob/main/LICENSE.md
+ * @version     1.0.0
+ * @updated     12-31-2026
+ * @github      https://github.com/CcMarc/openagate
+ */
 
 export const NETWORK = 'https://openagate.com';
 
@@ -206,7 +218,7 @@ export class OpenAGate extends HTMLElement {
     if (!Array.isArray(book.gates)) { this.say.textContent = book.error ?? 'The phone book did not open.'; return; }
     this.#book = book.gates.filter(w => w.address !== book.me);
     const lit = this.#book.filter(w => w.lit).length;
-    this.say.textContent = `${lit === 1 ? 'One world is' : `${lit} worlds are`} lit. Pick one.`;
+    this.say.textContent = lit === 1 ? 'One world is lit.' : `${lit} worlds are lit. Pick one.`;
     this.list.append(...this.#book.map(w => this.#line(w)));
   }
 

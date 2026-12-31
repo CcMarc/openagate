@@ -1,11 +1,23 @@
-// The door of a private world. It hands out the finished files of one folder, but only to
-// visitors who came through a gate with a good code. Everybody else sees a closed door.
-// No packages, Node 20.11 or newer:
-//
-//   OPENAGATE_KEY=key_… OPENAGATE_PROOF=gate-… node door/door.mjs ./my-finished-pages
-//
-// The key is the key of this world. The proof is needed only until the network has seen it.
-// Put https in front of it, with Caddy, nginx or whatever serves your other sites.
+/**
+ * Open a Gate: the door of a private world, for Node
+ *
+ * It hands out the finished files of one folder, but only to
+ * visitors who came through a gate with a good code. Everybody else sees a closed door.
+ * Start it like this:
+ *
+ *   OPENAGATE_KEY=key_… OPENAGATE_PROOF=gate-… node door/door.mjs ./my-finished-pages
+ *
+ * The key is the key of this world. The proof is needed only until the network has seen it.
+ * Put https in front of it, with Caddy, nginx or whatever serves your other sites.
+ *
+ * @requires    Node 20.11+. No packages
+ * @author      Marcopolo
+ * @copyright   2026
+ * @license     MIT License - https://github.com/CcMarc/openagate/blob/main/LICENSE.md
+ * @version     1.0.0
+ * @updated     12-31-2026
+ * @github      https://github.com/CcMarc/openagate
+ */
 import http from 'node:http';
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';

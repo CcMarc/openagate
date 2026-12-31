@@ -1,9 +1,11 @@
 <?php
 /**
- * The door of a private world. It hands out the finished files of one folder, but only to
+ * Open a Gate: the door of a private world, for PHP
+ *
+ * It hands out the finished files of one folder, but only to
  * visitors who came through a gate with a good code. Everybody else sees a closed door.
  *
- * Needs PHP 8.1 with curl. In a folder that is NOT below your web folder:
+ * In a folder that is NOT below your web folder:
  *
  *   openagate/key.txt     the key of this world
  *   openagate/proof.txt   the proof from registering, as long as the network asks for it
@@ -14,6 +16,14 @@
  *   RewriteEngine On
  *   RewriteCond %{REQUEST_URI} !^/door\.php$
  *   RewriteRule ^ door.php [L]
+ *
+ * @requires    PHP 8.1+ with cURL
+ * @author      Marcopolo
+ * @copyright   2026
+ * @license     MIT License - https://github.com/CcMarc/openagate/blob/main/LICENSE.md
+ * @version     1.0.0
+ * @updated     12-31-2026
+ * @github      https://github.com/CcMarc/openagate
  */
 declare(strict_types=1);
 
@@ -37,7 +47,7 @@ $inside = $key !== '' && ctype_digit($until) && (int) $until > time() && hash_eq
 
 // Somebody arrives with a pass. A pass always looks like this, so nothing else is worth a call.
 if (is_string($_GET['gate'] ?? null)) {
-    if (!$inside && $key !== '' && preg_match('/^[A-Za-z0-9_-]{43}$/', $_GET['gate'])) {
+    if (!$inside && $key !== '' && preg_match('/^[A-Za-z0-9_-]{43}$/D', $_GET['gate'])) {
         $ch = curl_init("$network/api/passes/{$_GET['gate']}");
         curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 10, CURLOPT_HTTPHEADER => ["Authorization: Bearer $key"]]);
         $answer = json_decode((string) curl_exec($ch), true);

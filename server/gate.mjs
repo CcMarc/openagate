@@ -1,12 +1,24 @@
-// Your own key behind the gate. Not needed to visit others, only when the worlds you visit
-// shall see your five signs, or when the browser shall talk to nobody but your own server.
-// No packages, Node 20.11 or newer:
-//
-//   OPENAGATE_KEY=key_… node server/gate.mjs
-//
-// and open http://localhost:8080. In a server of your own, take over book() and pass() and give
-// them two addresses: GET <yours>?gates and POST <yours>?passes. The page then says
-// <open-a-gate server="<yours>"></open-a-gate>.
+/**
+ * Open a Gate: your own key behind the gate, for Node
+ *
+ * Not needed to visit others, only when the worlds you visit
+ * shall see your five signs, or when the browser shall talk to nobody but your own server.
+ * Start it like this:
+ *
+ *   OPENAGATE_KEY=key_… node server/gate.mjs
+ *
+ * and open http://localhost:8080. In a server of your own, take over book() and pass() and give
+ * them two addresses: GET <yours>?gates and POST <yours>?passes. The page then says
+ * <open-a-gate server="<yours>"></open-a-gate>.
+ *
+ * @requires    Node 20.11+. No packages
+ * @author      Marcopolo
+ * @copyright   2026
+ * @license     MIT License - https://github.com/CcMarc/openagate/blob/main/LICENSE.md
+ * @version     1.0.0
+ * @updated     12-31-2026
+ * @github      https://github.com/CcMarc/openagate
+ */
 import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
