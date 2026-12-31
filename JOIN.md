@@ -142,11 +142,17 @@ For the door of a private world. Ask with the key of **that** world:
 curl https://openagate.com/api/passes/$PASS -H "Authorization: Bearer $KEY"
 ```
 
+Or without a key, so that none has to lie beside the door. Then say whose door it is, with `?to=` and the five signs of **that** world:
+
+```sh
+curl "https://openagate.com/api/passes/$PASS?to=Q06TW"
+```
+
 ```json
 {"format": 1, "good": true, "from": "PXBQP", "code": 3}
 ```
 
-Asking uses the pass up, so ask once, and do not let anything ask again by itself. It says yes that one time. After that, or too late, or with another world's key, the answer is `{"format": 1, "good": false}`. `from` is the world the visitor came from, `code` the id of the code that was used. A pass is always 43 characters out of `A-Z a-z 0-9 - _`, so turn everything else away without asking.
+Asking uses the pass up, so ask once, and do not let anything ask again by itself. It says yes that one time. After that, or too late, or at another world's door, the answer is `{"format": 1, "good": false}`. `from` is the world the visitor came from, `code` the id of the code that was used. A pass is always 43 characters out of `A-Z a-z 0-9 - _`, so turn everything else away without asking.
 
 ### 6. My codes
 
