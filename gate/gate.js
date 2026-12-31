@@ -10,8 +10,8 @@
  * Keep this file on your own host. A script that is loaded from somebody else's could read your page.
  *
  * What it does on the network (JOIN.md has the calls): it asks for the phone book when somebody
- * opens the gate, sends a code when somebody types one, and says which open world was entered, so
- * that visits can be counted. Nothing else leaves your page.
+ * opens the gate, for a world when somebody dials it, sends a code when somebody types one, and
+ * says which open world was entered, so that visits can be counted. Nothing else leaves your page.
  *
  *   server="/gate.php"   ask your own server instead, which has your key (server/ in the repository)
  *   light="night"        night or day, otherwise as the device is set
@@ -76,15 +76,17 @@ export class Network {
     const headers = { 'Content-Type': 'application/json' };
     try {
       const r = await fetch(at, body && { method: 'POST', headers, body: JSON.stringify(body), keepalive: true });
-      return await r.json();
+      const answer = await r.json();
+      return r.status === 429 || r.status >= 500 ? { ...answer, silent: true } : answer;
     } catch {
-      return { error: 'The network does not answer. Try again later.' };
+      return { error: 'The network does not answer. Try again later.', silent: true };
     }
   }
 
   /**
    * The phone book: { me, gates }, asked for once in ten minutes. When nobody answers, the last
-   * one counts for a week, and "old" says how many seconds old it is.
+   * one can still be read for a week, and "old" says how many seconds old it is. After a plain no
+   * it is gone.
    */
   async book() {
     const kept = this.get('book');
@@ -95,7 +97,17 @@ export class Network {
       if (!book.old) this.set('book', { at: Date.now(), book });
       return book;
     }
-    return age < 604_800 ? { ...kept.book, old: Math.round(age) } : book;
+    if (book.silent && age < 604_800) return { ...kept.book, old: Math.round(age) };
+    this.set('book', null);
+    return book;
+  }
+
+  /**
+   * One world as it is right now: its entry, or { error }. A gate asks this before it opens, because
+   * a world may have moved, gone dark or been taken out since the phone book was fetched.
+   */
+  world(address) {
+    return this.#ask((this.server ? 'gate=' : 'gates/') + encodeURIComponent(address));
   }
 
   /** A way into a world: { go, until } or { error }. An open one needs no code, and asking counts the visit. */
@@ -111,17 +123,20 @@ export class Network {
     );
   }
 
-  // What this browser keeps, for each network by itself.
+  // What this browser keeps, for each network and each way to it by itself.
+  #name(what) {
+    return ['open-a-gate', what, this.network, this.server].join(' ').trim();
+  }
   get(what) {
     try {
-      return JSON.parse(localStorage.getItem(`open-a-gate ${what} ${this.server || this.network}`));
+      return JSON.parse(localStorage.getItem(this.#name(what)));
     } catch {
       return null;
     }
   }
   set(what, value) {
     try {
-      localStorage.setItem(`open-a-gate ${what} ${this.server || this.network}`, JSON.stringify(value));
+      localStorage.setItem(this.#name(what), JSON.stringify(value));
     } catch {}
   }
 }
@@ -166,7 +181,7 @@ export function skyline(address, hex, night = true) {
   const low = mix(c, night ? '#fff0cf' : '#ffffff', night ? 0.1 : 0.5);
   const top = mix(c, night ? '#06151d' : '#dfeef2', night ? 0.82 : 0.62);
   const peak = 90 + roll() * 180;
-  const id = 'w' + address;
+  const id = 'w' + values(address).join('-');
   const shade = (part, from, to) =>
     `<linearGradient id="${id}${part}" x2="0" y2="1"><stop stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient>`;
   const row = (fill, lit, step, height, hill, at, gap) => {
@@ -546,7 +561,9 @@ export class OpenAGate extends HTMLElement {
     if (!this.#book) this.say.textContent = 'Opening the phone book';
     const book = await this.network.book();
     if (!Array.isArray(book.gates)) {
-      if (!this.#book) this.say.textContent = book.error ?? 'The phone book did not open.';
+      this.#book = null;
+      this.list.replaceChildren();
+      this.say.textContent = book.error ?? 'The phone book did not open.';
       return;
     }
     this.#at = Date.now();
@@ -642,6 +659,8 @@ export class OpenAGate extends HTMLElement {
     this.gate.classList.remove('open', 'fits', 'wrong');
     this.#lamps('');
     this.gate.scrollIntoView({ block: 'nearest', behavior: still.matches ? 'auto' : 'smooth' });
+    // The way in never comes out of the phone book, which may be old. The network says it now.
+    const asked = this.network.world(address);
     for (let i = 1; i <= 5; i++) {
       await wait(190);
       if (mine !== this.#turn) return;
@@ -649,11 +668,11 @@ export class OpenAGate extends HTMLElement {
       this.#tell('gate-lamp', { address, lamp: i });
     }
     await wait(240);
+    const world = await asked;
     if (mine !== this.#turn) return;
-    const world = this.#book.find(w => w.address === address);
-    if (!world?.lit) {
+    if (!world.lit) {
       this.gate.classList.add('wrong');
-      this.say.textContent = world ? `${world.name} is dark at the moment.` : `No world answers at ${address}.`;
+      this.say.textContent = world.error ?? `${world.name} is dark at the moment.`;
       return;
     }
     this.world = world;

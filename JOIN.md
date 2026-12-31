@@ -73,7 +73,7 @@ curl https://openagate.com/api/register -H 'Content-Type: application/json' -d '
 
 The network looks for the proof whenever a call with your key comes in, at most every 15 seconds. So call `GET /api/me` when the file is there. Then `state` changes from `"proof"` to `"waiting"`, and to `"in"` once your world has been let in. A person looks at it, so that may take a while. After that you may delete the file.
 
-**You lost your key?** Register again with the same web address. You keep your five signs, and the new key counts as soon as its proof is found.
+**You lost your key?** Register again with the same web address. You keep your five signs, and the new key counts as soon as its proof is found. Write it the same way: `example.com/City` and `example.com/city` are two worlds, because on some hosts they belong to two people.
 
 ### 2. The phone book
 
@@ -101,7 +101,15 @@ The lit ones come first, then the newest change. A dark world stays in the list 
 
 **With your key** `me` is your own address, so you can leave yourself out, and every world has its `url`. Do not hand the ones of private worlds on to a page. As long as you are not let in, only the test world is in the list.
 
-Ask when somebody opens the gate, at most once in ten minutes, and keep the last answer for when the network does not answer.
+Ask when somebody opens the gate, at most once in ten minutes, and keep the last answer for when the network does not answer. It is there to look at. The way into a world is never taken from it.
+
+**One world, as it is right now:**
+
+```sh
+curl https://openagate.com/api/gates/PXBQP
+```
+
+The answer is its entry, or a 404 when nobody is there. Ask this before your gate opens, because the world may have moved, gone dark or been taken out since you got the phone book. When the network does not answer, the gate stays closed.
 
 ### 3. My own entry
 
@@ -231,9 +239,10 @@ To check your own version:
 What it has to do:
 
 1. Somebody opens it: get the phone book and show who is lit. Names, lines and news as text, never as HTML.
-2. They pick one, or dial five signs. For a private world ask for the code. You may remember it for the person who typed it, and for nobody else.
-3. Get the way in and open it in a tab of its own, with `rel="noopener noreferrer"`. Never inside your page, and only when it begins with `https://`.
-4. The device is set to less motion? Then nothing moves.
+2. They pick one, or dial five signs. While the lamps go on, ask for this one world: is it there, is it lit, where is it now?
+3. For a private world ask for the code. You may remember it for the person who typed it, and for nobody else.
+4. Open the way in in a tab of its own, with `rel="noopener noreferrer"`. Never inside your page, and only when it begins with `https://`.
+5. The device is set to less motion? Then nothing moves.
 
 To draw your own around the finished logic:
 
@@ -242,6 +251,7 @@ import { Network, sign, values, skyline } from './gate.js';
 
 const network = new Network();                              // or new Network('/gate.php') with your own server
 const { gates } = await network.book();                     // the phone book, kept for ten minutes
+const { lit, door, url } = await network.world('PXBQP');    // one world, as it is right now
 const { go, until, error } = await network.pass('PXBQP');   // the way in, for a private world with its code
 const flags = values('PXBQP').map(sign);                    // five pictures as SVG
 const behind = skyline('PXBQP', '#ff7a59');                 // the inside of an SVG of 360 by 294
@@ -259,9 +269,9 @@ Or keep the finished one hidden and listen to it. It tells you `gate-dial`, `gat
 
 A private world has to look at its visitors itself. [`door/door.php`](door/door.php) and [`door/door.mjs`](door/door.mjs) do it for a folder of finished pages. For something else, this is what a door does:
 
-1. Somebody comes with `?gate=<pass>`. Is it 43 characters out of `A-Z a-z 0-9 - _`? Then ask call 5, from your server, with your key.
+1. Somebody comes with `?gate=<pass>`. Is it a GET, and is the pass 43 characters out of `A-Z a-z 0-9 - _`? Then ask call 5, from your server, with your key.
 2. Good: the visitor gets a cookie of your own, `HttpOnly`, `Secure`, `SameSite=Lax`, for twelve hours at most.
-3. In any case send them on to the same address **without** the pass, so that it stands in no history and no log. That address begins with exactly one slash, otherwise it could lead to another host.
+3. In any case send them on to the same address **without** the pass, so that it does not stay in the history. That address begins with exactly one slash, otherwise it could lead to another host. The log of your web server may have written the pass down. It is used up by then, and still better not kept.
 4. Without a cookie and without a good pass there is a closed door: status 403 and one sentence. A closed door counts as an answer, so your lamp stays on.
 5. Leave `/.well-known/openagate.txt` open for the network.
 6. No page that shows something private is kept by the browser: `Cache-Control: private, no-store`.

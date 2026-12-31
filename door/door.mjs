@@ -102,8 +102,8 @@ async function answer(req, send) {
   const pass = url.searchParams.get('gate');
   if (pass !== null) {
     const headers = {};
-    // A pass always looks like this, so nothing else is worth a call.
-    if (!inside && /^[A-Za-z0-9_-]{43}$/.test(pass) && (await check(pass)).good === true) {
+    // A pass always looks like this, so nothing else is worth a call, and a HEAD is nobody who arrives.
+    if (!inside && req.method === 'GET' && /^[A-Za-z0-9_-]{43}$/.test(pass) && (await check(pass)).good === true) {
       const until = Math.floor(Date.now() / 1000) + HOURS * 3600;
       const plain = home.test(req.headers.host ?? '') && req.headers['x-forwarded-proto'] !== 'https';
       headers['Set-Cookie'] =

@@ -7,9 +7,10 @@
  *
  *   <open-a-gate server="/gate.php"></open-a-gate>
  *
- *   GET  gate.php?gates    the phone book, asked for at most once in ten minutes
- *   POST gate.php?passes   {"to": "PXBQP", "code": "K7Q2-M9TD"}
- *   GET  gate.php          a bare page with the gate on it, to try it
+ *   GET  gate.php?gates        the phone book, asked for at most once in ten minutes
+ *   GET  gate.php?gate=PXBQP   one world, as it is right now
+ *   POST gate.php?passes       {"to": "PXBQP", "code": "K7Q2-M9TD"}
+ *   GET  gate.php              a bare page with the gate on it, to try it
  *
  * Put your key into key.txt in a folder that is NOT below your web folder, name that folder
  * in $folder below, and say in allowed() who may use this.
@@ -38,8 +39,8 @@ function allowed(): bool
     return ($_SERVER['REMOTE_USER'] ?? '') !== '' || getenv('OPENAGATE_OPEN') === 'yes';
 }
 
-/** One call to the network. @return array<string, mixed>|null null when it did not answer */
-function network(string $method, string $path, ?array $body = null): ?array
+/** One call to the network: its status and its answer, null when there was none. @return array{int, ?array<string, mixed>} */
+function network(string $method, string $path, ?array $body = null): array
 {
     global $network, $key;
     $ch = curl_init($network . $path);
@@ -53,7 +54,13 @@ function network(string $method, string $path, ?array $body = null): ?array
         curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($body));
     }
     $answer = json_decode((string) curl_exec($ch), true);
-    return is_array($answer) && ($answer['format'] ?? null) === 1 ? $answer : null;
+    return is_array($answer) && ($answer['format'] ?? null) === 1 ? [curl_getinfo($ch, CURLINFO_RESPONSE_CODE), $answer] : [502, null];
+}
+
+/** The way into a private world comes with its pass. Its address is not for the page. */
+function forPage(array $world): array
+{
+    return ($world['door'] ?? '') === 'open' ? $world : array_diff_key($world, ['url' => 1]);
 }
 
 function answer(array $data, int $status = 200): never
@@ -72,42 +79,51 @@ if (!allowed()) {
 
 if (isset($_GET['gates'])) {
     $file = "$folder/book.json";
-    $book = json_decode((string) @file_get_contents($file), true);
+    $kept = json_decode((string) @file_get_contents($file), true);
+    // It counts for the network and the key it was fetched with, and for no other.
+    $for = hash('sha256', "$network $key");
+    $book = ($kept['for'] ?? null) === $for ? $kept['book'] : null;
     $age = $book ? time() - filemtime($file) : PHP_INT_MAX;
     // After a silence it asks again in a minute at the earliest.
     if ($age >= 600 && (int) @filemtime("$folder/silent") < time() - 60) {
-        $new = network('GET', '/api/gates');
+        [$status, $new] = network('GET', '/api/gates');
         if (isset($new['gates'])) {
-            // The way into a private world comes with its pass. Its address is not for the page.
-            foreach ($new['gates'] as &$w) {
-                if ($w['door'] !== 'open') {
-                    unset($w['url']);
-                }
-            }
-            unset($w);
-            file_put_contents($file, json_encode($new), LOCK_EX);
+            $new['gates'] = array_map(forPage(...), $new['gates']);
+            file_put_contents($file, json_encode(['for' => $for, 'book' => $new]), LOCK_EX);
             answer($new);
-        } elseif (isset($new['error'])) {
-            answer($new, 502);
+        }
+        // A plain no, like for a key that was replaced: then the last one does not count any more.
+        if ($new && $status !== 429 && $status < 500) {
+            @unlink($file);
+            answer($new, 403);
         }
         touch("$folder/silent");
     }
-    // Nobody answers: the last phone book counts for a week, and it says how old it is.
+    // Nobody answers: the last phone book can be read for a week, and it says how old it is.
     if (!$book || $age >= 604800) {
         answer(SILENCE, 502);
     }
     answer($age < 600 ? $book : $book + ['old' => $age]);
 }
 
+// Only this site's own page may dial. A page of somebody else could not read the answer,
+// but it could use up your tries.
+if ((isset($_GET['gate']) || isset($_GET['passes'])) && !in_array($_SERVER['HTTP_SEC_FETCH_SITE'] ?? 'same-origin', ['same-origin', 'none'], true)) {
+    answer(['error' => 'Not from here.'], 403);
+}
+
+if (is_string($_GET['gate'] ?? null)) {
+    [$status, $world] = network('GET', '/api/gates/' . rawurlencode($_GET['gate']));
+    answer(forPage($world ?? SILENCE), $status);
+}
+
 if (isset($_GET['passes'])) {
-    // Only this site's own page may dial. A page of somebody else could not read the answer,
-    // but it could use up your tries.
-    if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !in_array($_SERVER['HTTP_SEC_FETCH_SITE'] ?? 'same-origin', ['same-origin', 'none'], true)) {
-        answer(['error' => 'Not from here.'], 403);
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        answer(['error' => 'Not like this.'], 405);
     }
     $in = json_decode((string) file_get_contents('php://input', false, null, 0, 2048), true);
     $body = ['to' => is_string($in['to'] ?? null) ? $in['to'] : ''] + (is_string($in['code'] ?? null) ? ['code' => $in['code']] : []);
-    $pass = network('POST', '/api/passes', $body);
+    [, $pass] = network('POST', '/api/passes', $body);
     answer(array_intersect_key($pass ?? SILENCE, array_flip(['go', 'until', 'error'])), isset($pass['go']) ? 200 : 403);
 }
 ?>

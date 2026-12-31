@@ -56,9 +56,10 @@ $visit = $_COOKIE['visit'] ?? null;
 [$until, $signature] = explode('.', is_string($visit) ? $visit : '', 2) + ['', ''];
 $inside = $key !== '' && ctype_digit($until) && (int) $until > time() && hash_equals($sign($until), $signature);
 
-// Somebody arrives with a pass. A pass always looks like this, so nothing else is worth a call.
+// Somebody arrives with a pass. A pass always looks like this, so nothing else is worth a call,
+// and a HEAD is nobody who arrives.
 if (is_string($_GET['gate'] ?? null)) {
-    if (!$inside && $key !== '' && preg_match('/^[A-Za-z0-9_-]{43}$/D', $_GET['gate'])) {
+    if (!$inside && $key !== '' && $_SERVER['REQUEST_METHOD'] === 'GET' && preg_match('/^[A-Za-z0-9_-]{43}$/D', $_GET['gate'])) {
         $ch = curl_init("$network/api/passes/{$_GET['gate']}");
         curl_setopt_array($ch, [
             CURLOPT_RETURNTRANSFER => true,
