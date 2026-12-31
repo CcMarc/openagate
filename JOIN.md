@@ -172,7 +172,7 @@ curl https://openagate.com/api/codes -H "Authorization: Bearer $KEY" -H 'Content
 {"format": 1, "id": 3, "code": "K7Q2-M9TD"}
 ```
 
-It is shown once. `for` is up to 60 characters and only for you. Make one for each person, so that you can switch each off by itself.
+`for` is up to 60 characters and only for you. Make one for each person, so that you can switch each off by itself. No other call says the code again. The page My world does, for whoever has your key.
 
 - `GET /api/codes` lists them: `{"format": 1, "codes": [{"id": 3, "for": "the one with the harbor", "made": "2027-01-04T15:00:00Z", "used": null, "times": 0, "on": true}]}`
 - `DELETE /api/codes/3` switches one off for good: `{"format": 1, "id": 3, "on": false}`

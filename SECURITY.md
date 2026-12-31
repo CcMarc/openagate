@@ -37,9 +37,11 @@ Please do not try things on other people's worlds. For testing there is
 - A web address stands in the phone book only after its owner has put a
   proof on it, and after a person has looked at it. Any way around either
   is in scope.
-- The network keeps keys and codes only as fingerprints. A key that was
-  replaced, and the key of a world that was taken out, stop working at
-  once.
+- The network keeps keys and codes only as fingerprints. Beside each code
+  lies the code itself, locked with the key of its owner, so only that
+  owner can read it again. Any other way to read one is in scope.
+- A key that was replaced, and the key of a world that was taken out, stop
+  working at once.
 - A pass opens one world, once, within two minutes. After five wrong codes
   for one world a gate has to wait for an hour. Bypasses are in scope.
 - The address of a private world is not a secret. It comes with a pass, and
