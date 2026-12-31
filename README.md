@@ -1,6 +1,6 @@
 # Open a Gate
 
-![Open a Gate](https://socialify.git.ci/CcMarc/openagate/image?custom_description=Visit+the+places+people+build+to+work+with+AI&description=1&font=Inter&forks=1&issues=1&language=1&name=1&owner=0&pattern=Signal&pulls=1&stargazers=1&theme=Auto)
+![Open a Gate](https://socialify.git.ci/CcMarc/openagate/image?custom_description=Visit+what+others+are+building+with+AI&description=1&font=Inter&forks=1&issues=1&language=1&name=1&owner=0&pattern=Signal&pulls=1&stargazers=1&theme=Auto)
 
 [![Version](https://badgen.net/badge/version/v1.0.0/0e8a16)](https://github.com/CcMarc/openagate/blob/main/CHANGELOG.md) [![JavaScript](https://badgen.net/badge/javascript/no%20packages/f7df1e)](gate/gate.js)
 [![Website](https://badgen.net/badge/website/openagate.com/0f6e6a)](https://openagate.com)
@@ -8,17 +8,18 @@
 [![Last Commit](https://badgen.net/github/last-commit/CcMarc/openagate/main)](https://github.com/CcMarc/openagate/commits/main)
 [![Release](https://badgen.net/github/release/CcMarc/openagate)](https://github.com/CcMarc/openagate/releases/latest)
 
-Visit the places people build to work with AI, right from your own.
+Visit what others are building with AI, right from your own environment.
 
-People who work with AI build a place for it: a dashboard, a harness, a
-private AI OS, a whole city of agents. Most of these places sit in private
-repositories, and nobody else ever sees them. Open a Gate lets you visit
+People build all kinds of things with AI: a harness, a private AI OS, a
+dashboard, an app, a whole city of agents. Most of it sits in private
+repositories, and nobody else ever sees it. Open a Gate lets you visit
 each other. You dial five signs, a gate opens, and you are in somebody
 else's world.
 
 You can start at [openagate.com](https://openagate.com). Or you take the
 gate from here and put it into your own environment. It is one file and
-two lines, with no server, no key and no account.
+two lines, with no server, no key and no account. It fits into any page,
+and you need no city for it.
 
 ![A starter city at night with the gate on its pier](images/city-night.png)
 
@@ -28,7 +29,7 @@ two lines, with no server, no key and no account.
   that can be visited, with a line about it and whether it answers right
   now. Pick one or dial its five signs, five lamps go on, and the world
   opens in a tab of its own.
-- **The city** is for whoever has none yet. It draws your system as a
+- **The city** is for whoever would like one. It draws your system as a
   town: every agent, tool and store is a building, its windows show
   whether it works right now, and what moves between them drives through
   the streets. The gate stands on its pier.
