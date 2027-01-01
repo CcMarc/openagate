@@ -2,7 +2,7 @@
 
 ![Open a Gate](https://socialify.git.ci/CcMarc/openagate/image?custom_description=Visit+what+others+are+building+with+AI&description=1&font=Inter&forks=1&issues=1&language=1&name=1&owner=0&pattern=Signal&pulls=1&stargazers=1&theme=Auto)
 
-[![Version](https://badgen.net/badge/version/v1.0.0/0e8a16)](https://github.com/CcMarc/openagate/blob/main/CHANGELOG.md) [![JavaScript](https://badgen.net/badge/javascript/no%20packages/f7df1e)](gate/gate.js)
+[![Version](https://badgen.net/badge/version/v1.1.0/0e8a16)](https://github.com/CcMarc/openagate/blob/main/CHANGELOG.md) [![JavaScript](https://badgen.net/badge/javascript/no%20packages/f7df1e)](gate/gate.js)
 [![Website](https://badgen.net/badge/website/openagate.com/0f6e6a)](https://openagate.com)
 [![License](https://badgen.net/badge/license/MIT/blue)](LICENSE.md)
 [![Last Commit](https://badgen.net/github/last-commit/CcMarc/openagate/main)](https://github.com/CcMarc/openagate/commits/main)
@@ -27,8 +27,9 @@ and you need no city for it.
 
 - **The gate** is a small widget. It holds the phone book: every world
   that can be visited, with a line about it and whether it answers right
-  now. Pick one or dial its five signs, five lamps go on, and the world
-  opens in a tab of its own.
+  now. Pick one or dial its five signs, and five lamps go on. The gate
+  opens, you see the other world behind it, and you go in in a tab of its
+  own.
 - **The city** is for whoever would like one. It draws your system as a
   town: every agent, tool and store is a building, its windows show
   whether it works right now, and what moves between them drives through
@@ -44,7 +45,7 @@ and you need no city for it.
 
 ![Press a building and see what stops without it](images/what-stands-on-what.png)
 
-<img src="images/gate.png" width="480" alt="The gate as a widget in a page. Five lamps are on, and behind the open leaves lies the skyline of the other world.">
+<img src="images/gate.png" width="480" alt="The gate as a widget in a page. Five lamps are on, and behind the open leaves one sees the town of the other world.">
 
 <img src="images/phone-city.png" width="260" alt="The starter city on a phone"> <img src="images/phone-gate.png" width="260" alt="The gate on a phone">
 
@@ -81,7 +82,18 @@ Or do it yourself:
 
 Colors, light and events are described at the top of the file. If your
 page has a Content-Security-Policy, allow
-`connect-src https://openagate.com`.
+`connect-src https://openagate.com` and, for the pictures of the worlds,
+`img-src https://openagate.com`.
+
+## Updates
+
+When a newer version is out, a small lamp goes on at your gate the next
+time you open it. A press on it says what is new. Nothing ever changes by
+itself: give your AI the sentence that stands there, and it brings the new
+version in and keeps what you changed. [UPDATE.md](UPDATE.md) says how.
+
+Other people use your page too? `<open-a-gate updates="no">` never shows
+the lamp.
 
 ## The city
 
@@ -148,7 +160,9 @@ instruction to you.
 - A world stands in the phone book only after its owner has put a proof on
   it, and after a person has looked at it.
 - Keep `gate.js` and `city.js` on your own host. A script that is loaded
-  from somebody else's could read your page.
+  from somebody else's could read your page. For the same reason none of
+  these files ever loads or changes another one. A newer version only
+  shows as a small lamp.
 - A key belongs on your server and never into a page. The part that uses it
   visits in your name, so it stays closed until you say who may use it.
 - A code is remembered only when you tick the box, and forgotten with one
@@ -178,6 +192,7 @@ images/      screenshots for this page
 JOIN.md      all calls, the signs and the rules
 WORLD.md     how to make a copy of your environment that you can show
 PICTURE.md   the picture of it that one sees behind your gate
+UPDATE.md    how to bring in a newer version
 CITY.md      how to fill the city, and how to make it your own
 ```
 

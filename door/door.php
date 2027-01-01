@@ -11,6 +11,9 @@
  *   openagate/proof.txt   the proof from registering, as long as the network asks for it
  *   openagate/world/      your finished pages
  *
+ * One file of them is for everybody: world/.well-known/openagate.jpg, the picture that one sees
+ * behind your gate. PICTURE.md says how to make it. Without that file there is none.
+ *
  * Send every request to this file. With Apache, .htaccess beside it:
  *
  *   RewriteEngine On
@@ -21,7 +24,7 @@
  * @author      Marcopolo
  * @copyright   2026
  * @license     MIT License - https://github.com/CcMarc/openagate/blob/main/LICENSE.md
- * @version     1.0.0
+ * @version     1.1.0
  * @updated     12-31-2026
  * @github      https://github.com/CcMarc/openagate
  */
@@ -55,6 +58,9 @@ $sign = fn (string $until): string => hash_hmac('sha256', "visit $until", $key);
 $visit = $_COOKIE['visit'] ?? null;
 [$until, $signature] = explode('.', is_string($visit) ? $visit : '', 2) + ['', ''];
 $inside = $key !== '' && ctype_digit($until) && (int) $until > time() && hash_equals($sign($until), $signature);
+
+// The one picture that everybody may see goes the same way as the files further down.
+$inside = $inside || $path === '/.well-known/openagate.jpg';
 
 // Somebody arrives with a pass. A pass always looks like this, so nothing else is worth a call,
 // and a HEAD is nobody who arrives.

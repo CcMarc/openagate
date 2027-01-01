@@ -6,18 +6,18 @@
  *
  *   OPENAGATE_KEY=key_… node server/gate.mjs
  *
- * and open http://localhost:8080. In a server of your own, take over book(), world() and pass()
- * and give them three addresses: GET <yours>?gates, GET <yours>?gate=PXBQP and POST <yours>?passes.
- * The page then says <open-a-gate server="<yours>"></open-a-gate>.
+ * and open http://localhost:8080. In a server of your own, take over book(), world(), pass() and
+ * picture() and give them four addresses: GET <yours>?gates, GET <yours>?gate=PXBQP, POST <yours>?passes
+ * and GET <yours>?picture=…. The page then says <open-a-gate server="<yours>"></open-a-gate>.
  *
  * Whoever gets through here visits in your name and uses up your tries. So this one listens
- * only on its own computer. In your own server, put all three behind your sign-in.
+ * only on its own computer. In your own server, put all four behind your sign-in.
  *
  * @requires    Node 20.11+. No packages
  * @author      Marcopolo
  * @copyright   2026
  * @license     MIT License - https://github.com/CcMarc/openagate/blob/main/LICENSE.md
- * @version     1.0.0
+ * @version     1.1.0
  * @updated     12-31-2026
  * @github      https://github.com/CcMarc/openagate
  */
@@ -46,12 +46,20 @@ async function call(method, at, body) {
 }
 
 const SILENCE = { error: 'The network does not answer. Try again later.' };
+const PICTURE = /^[\w-]+\.jpg$/;
 let last = null;
 let asked = 0;
 let silent = 0;
 
-/** The way into a private world comes with its pass. Its address is not for the page. */
-const forPage = ({ url, ...w }) => (w.door === 'open' ? { url, ...w } : w);
+/**
+ * The way into a private world comes with its pass, so its address is not for the page. And its
+ * picture comes by way of this server, so that the browser talks to nobody else.
+ */
+function forPage({ url, picture, ...w }) {
+  const name = String(picture ?? '').replace(`${network}/pictures/`, '');
+  if (picture !== undefined) w.picture = PICTURE.test(name) ? `?picture=${name}` : '';
+  return w.door === 'open' ? { url, ...w } : w;
+}
 
 /**
  * The phone book, asked for at most once in ten minutes, and after a silence again in a minute.
@@ -88,6 +96,18 @@ export async function pass({ to = '', code }) {
   return go ? { go, until } : { error };
 }
 
+/** What one sees behind a gate, by the name that came with the world. Everybody may see it, so no key goes along. */
+export async function picture(name) {
+  if (!PICTURE.test(name)) return null;
+  try {
+    const r = await fetch(`${network}/pictures/${name}`, { signal: AbortSignal.timeout(10_000) });
+    const data = Buffer.from(await r.arrayBuffer());
+    return r.status === 200 && data.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff])) ? data : null;
+  } catch {
+    return null;
+  }
+}
+
 const text = 'text/plain; charset=utf-8';
 const files = { '/gate.js': 'text/javascript; charset=utf-8', '/page.css': 'text/css; charset=utf-8' };
 const page = `<!doctype html>
@@ -118,6 +138,12 @@ async function answer(req, send) {
     if (url.pathname === '/') return send(200, 'text/html; charset=utf-8', page);
     if (asks('gates')) return json(await book());
     if (asks('gate')) return json(await world(url.searchParams.get('gate')));
+    if (asks('picture')) {
+      const data = await picture(url.searchParams.get('picture'));
+      return data
+        ? send(200, 'image/jpeg', data, 'private, max-age=604800')
+        : send(404, text, 'There is no such picture.');
+    }
     const type = files[url.pathname];
     if (type) return send(200, type, await fs.readFile(path.join(import.meta.dirname, '../gate', url.pathname)));
   }
@@ -134,8 +160,8 @@ async function answer(req, send) {
 
 http
   .createServer((req, res) => {
-    const send = (status, type, body) => {
-      res.writeHead(status, { 'Content-Type': type, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
+    const send = (status, type, body, keep = 'no-store') => {
+      res.writeHead(status, { 'Content-Type': type, 'Cache-Control': keep, 'X-Content-Type-Options': 'nosniff' });
       res.end(body);
     };
     // What cannot be read, or breaks off, does not take the server down.

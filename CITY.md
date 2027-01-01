@@ -94,7 +94,7 @@ document.querySelector('my-city').set(city);   // the same object as in city.jso
 
 `city/city.js` is a start and not a frame. Every kind of building is a few lines in `#building()`. Add a harbor, a train, your own house. Let the same city answer a second question by changing one thing: with costs, a building stands as high as what it cost this month. Let it get dark when everybody has gone home. Build it in three dimensions, if you like. When it looks like nothing in here any more, [send it in](showcase).
 
-The gate moves along: `<my-city>` opens it by itself. In a city that you draw yourself, put `<open-a-gate>` where it fits, or start it from your own gate with `document.querySelector('open-a-gate').dial('PXBQP')`.
+The gate moves along: `<my-city>` opens it by itself. In a city that you draw yourself, put `<open-a-gate>` where it fits, or start it from your own gate with `document.querySelector('open-a-gate').dial('PXBQP')`. When a newer version of this package is out, its sign gets a small arrow. `<my-city updates="no">` never shows it.
 
 ## Is this the city others see?
 

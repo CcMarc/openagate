@@ -1,0 +1,40 @@
+# A newer version of your gate
+
+When a newer version is out, a small lamp goes on at the gate the next time somebody opens it. **Nothing in your system ever changes by itself.** No file from here loads another one, and the network can only say that there is something newer. To bring it in, give your AI this sentence:
+
+```
+Read https://github.com/CcMarc/openagate/blob/main/UPDATE.md and update my gate.
+```
+
+This page is written for that AI.
+
+## Does it have to be?
+
+No. An old gate goes on working: the calls only get something added, and what is there keeps its meaning. [CHANGELOG.md](CHANGELOG.md) says what a newer version brings. Where it closes a hole, the first line of that version says so. Then do it soon.
+
+## How to do it
+
+**1. Find what came from here.** Search the system for `CcMarc/openagate`. Each file of this repository has that in its first lines, together with the version in which it was last changed (`@version`). Usually it is `gate.js`, maybe also `city.js`, `gate.php`, `gate.mjs`, `door.php` or `door.mjs`. In a gate that somebody drew for this system, only the file that `Network`, `sign()` and `skyline()` come from is ours.
+
+**2. Find what the owner changed in them.** Compare each file with the one it once was:
+
+```sh
+git clone https://github.com/CcMarc/openagate && cd openagate
+git show v1.0.0:gate/gate.js | diff - /path/to/their/gate.js      # the version that stands in their file
+```
+
+No difference? Then it is simply replaced. Every difference belongs to the owner: who is let in by `allowed()`, a folder, a text, a color. It moves over into the new file.
+
+**3. Read what is new,** from their version up to the newest. Is there something that the owner has to know or to decide? Ask before you begin.
+
+**4. Replace the files** with the newest ones and put the owner's changes back in. Keep the old ones until everything was tried. The files lie on the owner's own host, as before, and are never loaded from another one.
+
+**5. Try it.** Open the gate and dial `0000H` with the code `TEST-GATE`. With a server part: does the phone book open? With a door: does a stranger still get status 403, and does a code still let somebody in? The lamp is off.
+
+**6. Tell the owner** in two sentences what is new and what you kept.
+
+## What to look at
+
+| To version | |
+|---|---|
+| 1.1.0 | A page with a Content-Security-Policy needs `img-src https://openagate.com` as well, otherwise the gate opens on the skylines. A server part of your own in front of the network gets a fourth address, `?picture=`, see the first lines of [`server/gate.mjs`](server/gate.mjs). A door of your own may leave `/.well-known/openagate.jpg` open, see [PICTURE.md](PICTURE.md). |

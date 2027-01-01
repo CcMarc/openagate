@@ -3,6 +3,22 @@
 File headers (`@version` / `@updated`) record the release that last modified
 each file, not the current release.
 
+## v1.1.0 (12-31-2026)
+
+The gate opens on the real pictures of the worlds, and a small lamp says
+when a newer version is out.
+
+- Behind the gate one sees the world itself, if its owner shows a picture.
+  PICTURE.md tells your AI how to make one of yours. If your page has a
+  Content-Security-Policy, allow `img-src https://openagate.com` too.
+- A small lamp on the gate says when a newer version is out. Nothing ever
+  changes by itself. UPDATE.md tells your AI how to bring it in, and
+  `updates="no"` switches the lamp off.
+- The server part passes the pictures on, so a browser that talks only to
+  your own server sees them too. The door hands out the one of its world.
+- Fixed: in a large window the starter city was out of place after one went
+  back to it from the gate.
+
 ## v1.0.0 (12-31-2026)
 
 First public release.

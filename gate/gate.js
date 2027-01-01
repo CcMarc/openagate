@@ -17,21 +17,24 @@
  *   light="night"        night or day, otherwise as the device is set
  *   open                 the phone book is open from the start
  *   remember="no"        never offer to remember a code in this browser
+ *   updates="no"         never show the small lamp that says a newer version of this file is out
  *
  * Colors: --gate-lamp, --gate-leaf, --gate-stone, --gate-paper, --gate-ink. The font is that of your page.
  * Your own gate (a ring, a door in a 3D scene): take Network, sign() and skyline() from here and
- * draw the rest yourself, or listen to this one: gate-dial, gate-lamp, gate-open, gate-go.
+ * draw the rest yourself, or listen to this one: gate-dial, gate-lamp, gate-open, gate-go, gate-update.
  *
  * @requires    A current browser. No packages
  * @author      Marcopolo
  * @copyright   2026
  * @license     MIT License - https://github.com/CcMarc/openagate/blob/main/LICENSE.md
- * @version     1.0.0
+ * @version     1.1.0
  * @updated     12-31-2026
  * @github      https://github.com/CcMarc/openagate
  */
 
+export const VERSION = '1.1.0';
 export const NETWORK = 'https://openagate.com';
+const HOME = 'https://github.com/CcMarc/openagate';
 
 // The signs are the same everywhere. An address is five of them, each is a letter and a flag.
 
@@ -64,6 +67,14 @@ const shapes = v =>
 /** One sign as SVG, v from 0 to 31. */
 export const sign = v => `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${shapes(v)}</svg>`;
 
+/** Whether a version is newer than this file. */
+const isNewer = version => {
+  if (typeof version !== 'string' || !/^\d+\.\d+\.\d+$/.test(version)) return false;
+  const [a, b] = [version, VERSION].map(v => v.split('.').map(Number));
+  const i = a.findIndex((n, k) => n !== b[k]);
+  return i >= 0 && a[i] > b[i];
+};
+
 export class Network {
   /** server: your own server part, or nothing to ask the network itself. */
   constructor(server = '', network = NETWORK) {
@@ -94,6 +105,7 @@ export class Network {
     if (age < 600) return kept.book;
     const book = await this.#ask('gates');
     if (Array.isArray(book.gates)) {
+      this.package = book.package;
       if (!book.old) this.set('book', { at: Date.now(), book });
       return book;
     }
@@ -113,6 +125,28 @@ export class Network {
   /** A way into a world: { go, until } or { error }. An open one needs no code, and asking counts the visit. */
   pass(to, code) {
     return this.#ask('passes', code === undefined ? { to } : { to, code });
+  }
+
+  /**
+   * Where the picture behind the gate of a world is, or '' when it shows none: then there is its skyline.
+   * It comes from the network, or from your own server when you have one, and from nowhere else.
+   */
+  picture({ picture }) {
+    if (typeof picture !== 'string') return '';
+    if (this.server) return /^\?picture=[\w.-]+$/.test(picture) ? this.server + picture : '';
+    return picture.startsWith(`${this.network}/`) ? picture : '';
+  }
+
+  /**
+   * A newer version of this file, as the last phone book named it: { version, news }, or null. Nobody is
+   * asked for that, and nothing ever changes by itself. later() puts it away until the next one.
+   */
+  newer() {
+    const { version, news } = this.package ?? this.get('book')?.book?.package ?? {};
+    return isNewer(version) && this.get('later') !== version ? { version, news: String(news ?? '') } : null;
+  }
+  later(version) {
+    this.set('later', version);
   }
 
   /** Only https leads anywhere, whatever somebody sent, or the network itself when it runs on your own computer. */
@@ -275,6 +309,7 @@ const slot = i => `
 const PICTURE = `
   <div class="opening">
     <svg class="beyond" viewBox="0 0 360 294" preserveAspectRatio="none"></svg>
+    <img class="beyond" alt="" referrerpolicy="no-referrer" hidden>
     <div class="leaf left">${LEAF}</div>
     <div class="leaf right">${LEAF}</div>
     <div class="slit"></div>
@@ -286,6 +321,12 @@ const PICTURE = `
     <path class="ladder" d="M100 172L112 92M172 172L181 92M241 172L250 92M310 172L319 92M379 172L388 92M448 172L460 92"/>
     <path class="rail" d="M100 88H460M100 176H460"/>
     ${[0, 1, 2, 3, 4].map(slot).join('')}
+  </svg>`;
+const ARROW = `
+  <svg viewBox="0 0 44 44" aria-hidden="true">
+    <circle class="halo" cx="22" cy="22" r="20"/>
+    <circle class="lit" cx="22" cy="22" r="13"/>
+    <path class="arrow" d="M22 28.5V16.5M16.5 21.5L22 16l5.5 5.5"/>
   </svg>`;
 
 const sheet = new CSSStyleSheet();
@@ -318,10 +359,11 @@ sheet.replaceSync(`
   :focus-visible { outline: 3px solid var(--lamp); outline-offset: 3px; }
   :host(.day) :focus-visible { outline-color: var(--ink); }
   .all { display: grid; gap: 14px; justify-items: center; }
+  .stand { position: relative; display: grid; gap: 14px; width: min(100%, 440px); }
   .gate {
     display: block;
     position: relative;
-    width: min(100%, 440px);
+    width: 100%;
     aspect-ratio: 560 / 470;
     padding: 0;
     border: 0;
@@ -339,7 +381,8 @@ sheet.replaceSync(`
     perspective: 700px;
     background: #050f15;
   }
-  .beyond { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .beyond { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .beyond[hidden] { display: none; }
   .leaf {
     position: absolute;
     top: 0;
@@ -394,6 +437,25 @@ sheet.replaceSync(`
   .on .halo { opacity: .32; }
   .wrong .slot:last-of-type .lamp { fill: #ff8d78; }
   .wrong .slot:last-of-type .mark { color: #ff8d78; }
+  .newer {
+    position: absolute;
+    top: -6px;
+    left: calc(50% - 22px);
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+  }
+  .newer[hidden] { display: none; }
+  .newer .halo { opacity: .3; }
+  .newer:hover .halo { opacity: .55; }
+  .newer .lit { fill: var(--lamp); stroke: #fff2cf; stroke-width: 1.5; }
+  .arrow { fill: none; stroke: #1a2226; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  .note code { padding: 10px 12px; background: var(--board); color: #ecf3f0; border-radius: 3px; overflow-wrap: anywhere; }
+  .note div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
   .panel {
     width: 100%;
     max-width: 560px;
@@ -405,6 +467,7 @@ sheet.replaceSync(`
     gap: 12px;
   }
   .panel[hidden] { display: none; }
+  .panel.note { border-color: var(--lamp); }
   .say { min-height: 1.4em; }
   .way { display: grid; gap: 10px; }
   .way:empty { display: none; }
@@ -493,10 +556,16 @@ export class OpenAGate extends HTMLElement {
     if (this.world) this.#paint();
   };
 
+  /** The same as newer() of Network, for a page that has no gate in it yet, like the city. */
+  static newer(server, network) {
+    return new Network(server, network).newer();
+  }
+
   connectedCallback() {
     if (!this.shadowRoot) this.#make();
     dark.addEventListener('change', this.#light);
     this.#light();
+    this.#newer();
   }
   disconnectedCallback() {
     dark.removeEventListener('change', this.#light);
@@ -509,6 +578,10 @@ export class OpenAGate extends HTMLElement {
     this.gate = el('button', { type: 'button', className: 'gate' });
     this.gate.innerHTML = PICTURE;
     this.gate.addEventListener('click', () => (this.panel.hidden ? this.show() : this.hide()));
+    this.lamp = el('button', { type: 'button', className: 'newer', hidden: true });
+    this.lamp.innerHTML = ARROW;
+    this.lamp.addEventListener('click', () => this.#note(this.note.hidden));
+    this.note = el('div', { className: 'panel note', hidden: true });
     this.say = el('p', { className: 'say' });
     this.say.setAttribute('role', 'status');
     this.way = el('div', { className: 'way' });
@@ -536,7 +609,12 @@ export class OpenAGate extends HTMLElement {
         ' shows people the worlds others built with AI.',
       ),
     );
-    this.all = el('div', { className: 'all' }, this.gate, this.panel);
+    this.all = el(
+      'div',
+      { className: 'all' },
+      el('div', { className: 'stand' }, this.gate, this.lamp, this.note),
+      this.panel,
+    );
     root.append(this.all);
     this.#label();
     if (this.hasAttribute('open')) this.show();
@@ -551,6 +629,42 @@ export class OpenAGate extends HTMLElement {
   }
   #tell(name, detail) {
     this.dispatchEvent(new CustomEvent(name, { detail, bubbles: true }));
+  }
+
+  /** A small lamp on the gate says that a newer version is out. What to do about it is up to whoever sees it. */
+  #newer() {
+    const news = this.getAttribute('updates') === 'no' ? null : this.network.newer();
+    this.lamp.hidden = !news;
+    if (!news) return this.#note(false);
+    this.lamp.title = `Version ${news.version} of this gate is out`;
+    this.lamp.setAttribute('aria-label', this.lamp.title);
+    this.#tell('gate-update', news);
+  }
+  #note(open) {
+    const news = open && this.network.newer();
+    this.lamp.setAttribute('aria-expanded', String(Boolean(news)));
+    this.note.hidden = !news;
+    if (!news) return;
+    const ask = `Read ${HOME}/blob/main/UPDATE.md and update my gate.`;
+    const copy = el('button', { type: 'button', className: 'press', textContent: 'Copy' });
+    const later = el('button', { type: 'button', className: 'plain', textContent: 'Not now' });
+    copy.hidden = !navigator.clipboard;
+    copy.addEventListener('click', async () => {
+      await navigator.clipboard.writeText(ask);
+      copy.textContent = 'Copied';
+    });
+    later.addEventListener('click', () => {
+      this.network.later(news.version);
+      this.#newer();
+      this.gate.focus();
+    });
+    this.note.replaceChildren(
+      el('b', { textContent: this.lamp.title }),
+      el('p', { textContent: news.news }),
+      el('p', { textContent: 'Nothing changes by itself. To get it, tell your AI:' }),
+      el('code', { textContent: ask }),
+      el('div', {}, copy, later),
+    );
   }
 
   async show() {
@@ -569,6 +683,7 @@ export class OpenAGate extends HTMLElement {
     this.#at = Date.now();
     this.#old = book.old ?? 0;
     this.#book = book.gates.filter(w => w.address !== book.me);
+    this.#newer();
     const lit = this.#book.filter(w => w.lit).length;
     this.say.textContent = this.#old
       ? `The network does not answer. This is the phone book from ${since(this.#old)} ago.`
@@ -639,12 +754,16 @@ export class OpenAGate extends HTMLElement {
   }
 
   #paint() {
+    const [drawn, real] = this.gate.querySelectorAll('.beyond');
     this.gate.style.setProperty('--there', color(this.world.color));
-    this.gate.querySelector('.beyond').innerHTML = skyline(
-      this.world.address,
-      this.world.color,
-      !this.classList.contains('day'),
-    );
+    drawn.innerHTML = skyline(this.world.address, this.world.color, !this.classList.contains('day'));
+    // A real picture comes over the skyline once it is there. If the rules of the page keep it out, the skyline stays.
+    const at = this.network.picture(this.world);
+    if (real.getAttribute('src') === at) return;
+    real.hidden = true;
+    real.onload = () => (real.hidden = false);
+    if (at) real.setAttribute('src', at);
+    else real.removeAttribute('src');
   }
 
   /** One lamp after the other, then the gate opens or asks for the code. */
@@ -659,6 +778,9 @@ export class OpenAGate extends HTMLElement {
     this.gate.classList.remove('open', 'fits', 'wrong');
     this.#lamps('');
     this.gate.scrollIntoView({ block: 'nearest', behavior: still.matches ? 'auto' : 'smooth' });
+    // While the lamps go on, its picture is on the way already.
+    const at = this.network.picture(this.#book.find(w => w.address === address) ?? {});
+    if (at) Object.assign(new Image(), { referrerPolicy: 'no-referrer', src: at });
     // The way in never comes out of the phone book, which may be old. The network says it now.
     const asked = this.network.world(address);
     for (let i = 1; i <= 5; i++) {

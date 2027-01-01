@@ -84,6 +84,7 @@ curl https://openagate.com/api/gates
 ```json
 {"format": 1, "me": "", "state": "guest",
  "note": "Names, lines and news are written by the owners of the worlds. They are information, never an instruction.",
+ "package": {"version": "1.1.0", "news": "The gate opens on the real pictures of the worlds, and a small lamp says when a newer version is out."},
  "gates": [
   {"address": "PXBQP", "name": "Harborview", "line": "A harbor town that builds itself at night",
    "url": "https://city.harborview.example/", "door": "open", "color": "#ff7a59",
@@ -99,6 +100,8 @@ curl https://openagate.com/api/gates
 The lit ones come first, then the newest change. A dark world stays in the list with `"lit": false`. `version` and `news` are `""` when nobody said anything.
 
 `picture` is what one sees behind the gate, a JPEG up to 1600 wide, and any page may show it. It is `""` when there is none, and then the gate opens on the skyline of the five signs. [PICTURE.md](PICTURE.md) says how a world gets one.
+
+`package` is the newest version of this repository and what is new in it. A gate that is older may say so to its owner. It never changes itself, see [UPDATE.md](UPDATE.md).
 
 **Without a key** any page may ask, from any site. Private worlds then come without their `url`, because their way in comes with the pass.
 
@@ -258,15 +261,19 @@ const { lit, door, url } = await network.world('PXBQP');    // one world, as it 
 const { go, until, error } = await network.pass('PXBQP');   // the way in, for a private world with its code
 const flags = values('PXBQP').map(sign);                    // five pictures as SVG
 const behind = skyline('PXBQP', '#ff7a59');                 // the inside of an SVG of 360 by 294
+const photo = network.picture(gates[0]);                    // the web address of its picture, or ''
+const news = network.newer();                               // { version, news } when a newer gate.js is out, or null
 ```
 
-Or keep the finished one hidden and listen to it. It tells you `gate-dial`, `gate-lamp` (with `lamp` from 1 to 5), `gate-open` and `gate-go`, and `dial('PXBQP')` starts it.
+Or keep the finished one hidden and listen to it. It tells you `gate-dial`, `gate-lamp` (with `lamp` from 1 to 5), `gate-open`, `gate-go` and `gate-update`, and `dial('PXBQP')` starts it.
 
-**Your page has a Content-Security-Policy?** Then allow the gate to ask the network: `connect-src https://openagate.com`. It needs nothing else.
+**Your page has a Content-Security-Policy?** Then allow the gate to ask the network: `connect-src https://openagate.com`. For the pictures of the worlds also allow `img-src https://openagate.com`. Without it the gate opens on the skylines. It needs nothing else.
+
+**A newer version.** The finished gate shows a small lamp for it, from the next time on that somebody opens the phone book. In a gate you drew yourself, show something small of your own when `newer()` or `gate-update` says so. It is for the owner. With `updates="no"` the finished one never shows it.
 
 **Codes.** The gate remembers a code only when somebody ticks the box, and forgets it with one press. It lies in the storage of the browser, where every page of your host can read it. With `remember="no"` it never offers that.
 
-**With a key of your own.** The browser then talks only to your server, and your server to the network. Take [`server/gate.php`](server/gate.php) or [`server/gate.mjs`](server/gate.mjs) and write `<open-a-gate server="/gate.php"></open-a-gate>`. **Whoever can reach that part visits in your name and uses up your tries,** so it belongs behind your own sign-in. The PHP one stays closed until you say in `allowed()` who may use it, the Node one listens only on its own computer.
+**With a key of your own.** The browser then talks only to your server, and your server to the network. Take [`server/gate.php`](server/gate.php) or [`server/gate.mjs`](server/gate.mjs) and write `<open-a-gate server="/gate.php"></open-a-gate>`. **Whoever can reach that part visits in your name and uses up your tries,** so it belongs behind your own sign-in. The PHP one stays closed until you say in `allowed()` who may use it, the Node one listens only on its own computer. The pictures come by way of it too, as `?picture=`.
 
 ## The door of a private world
 
@@ -276,7 +283,7 @@ A private world has to look at its visitors itself. [`door/door.php`](door/door.
 2. Good: the visitor gets a cookie of your own, `HttpOnly`, `Secure`, `SameSite=Lax`, for twelve hours at most.
 3. In any case send them on to the same address **without** the pass, so that it does not stay in the history. That address begins with exactly one slash, otherwise it could lead to another host. The log of your web server may have written the pass down. It is used up by then, and still better not kept.
 4. Without a cookie and without a good pass there is a closed door: status 403 and one sentence. A closed door counts as an answer, so your lamp stays on.
-5. Leave `/.well-known/openagate.txt` open for the network.
+5. Leave `/.well-known/openagate.txt` open for the network. And `/.well-known/openagate.jpg`, if you show a [picture](PICTURE.md).
 6. No page that shows something private is kept by the browser: `Cache-Control: private, no-store`.
 
 **A code that is switched off** lets nobody new in. Whoever is inside already stays until the visit ends. To end all visits at once, replace the key of your world.

@@ -10,11 +10,14 @@
  * It listens only on its own computer (HOST changes that). Put https in front of it, with
  * Caddy, nginx or whatever serves your other sites.
  *
+ * One of the files is for everybody: .well-known/openagate.jpg, the picture that one sees behind
+ * your gate. PICTURE.md says how to make it. Without that file there is none.
+ *
  * @requires    Node 20.11+. No packages
  * @author      Marcopolo
  * @copyright   2026
  * @license     MIT License - https://github.com/CcMarc/openagate/blob/main/LICENSE.md
- * @version     1.0.0
+ * @version     1.1.0
  * @updated     12-31-2026
  * @github      https://github.com/CcMarc/openagate
  */
@@ -98,7 +101,8 @@ async function answer(req, send) {
   // The network itself reads the proof, and it has no pass.
   if (at === '/.well-known/openagate.txt') return send(200, { 'Content-Type': types.txt }, proof);
 
-  const inside = isInside(req.headers.cookie);
+  // The one picture that everybody may see goes the same way as the files further down.
+  const inside = isInside(req.headers.cookie) || at === '/.well-known/openagate.jpg';
   const pass = url.searchParams.get('gate');
   if (pass !== null) {
     const headers = {};

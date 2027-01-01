@@ -17,7 +17,7 @@
  * @author      Marcopolo
  * @copyright   2026
  * @license     MIT License - https://github.com/CcMarc/openagate/blob/main/LICENSE.md
- * @version     1.0.0
+ * @version     1.1.0
  * @updated     12-31-2026
  * @github      https://github.com/CcMarc/openagate
  */
@@ -121,7 +121,7 @@ sheet.replaceSync(`
   button { font: inherit; color: inherit; }
   :focus-visible { outline: 3px solid var(--lamp); outline-offset: 2px; }
   :host(.day) :focus-visible { outline-color: var(--ink); }
-  .scene { position: relative; overflow: hidden; background: #06141c; aspect-ratio: 16 / 9; }
+  .scene { position: relative; overflow: hidden; overflow: clip; background: #06141c; aspect-ratio: 16 / 9; }
   :host(.day) .scene { background: #7aa6b3; }
   .view { position: absolute; inset: 0; transition: transform .7s cubic-bezier(.5, .02, .24, 1); }
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -173,6 +173,7 @@ sheet.replaceSync(`
     z-index: 3;
   }
   .label.gate:hover { background: #ffd27a; color: #1a2226; }
+  .label.gate svg { width: 19px; height: 19px; margin: -2px -4px -2px 2px; }
   .card {
     position: absolute;
     right: 16px;
@@ -267,6 +268,10 @@ const mark = state =>
       '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="#ff5a4d" stroke-width="2.6"/></svg>',
   })[state];
 
+/** On the sign at the gate: a newer version of the package is out. A press leads to the gate, which says more. */
+const ARROW =
+  '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.5" fill="#1a2226"/><path d="M8 11.6V5M5 7.7L8 4.7l3 3" fill="none" stroke="#ffc24a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
 export class MyCity extends HTMLElement {
   static observedAttributes = ['light'];
   #parts = [];
@@ -296,6 +301,7 @@ export class MyCity extends HTMLElement {
     document.addEventListener('visibilitychange', this.#run);
     this.#light();
     if (this.hasAttribute('src')) this.#read();
+    customElements.whenDefined('open-a-gate').then(() => this.#label());
   }
   disconnectedCallback() {
     dark.removeEventListener('change', this.#light);
@@ -311,6 +317,7 @@ export class MyCity extends HTMLElement {
     this.canvas.setAttribute('aria-hidden', 'true');
     this.labels = el('div');
     this.view = el('div', { className: 'view' }, this.canvas, this.labels);
+    this.view.addEventListener('transitionend', () => this.#label());
     this.heading = el('h2');
     this.sum = el('p');
     this.card = el('div', { className: 'card', hidden: true });
@@ -381,8 +388,9 @@ export class MyCity extends HTMLElement {
 
   #build() {
     const n = Math.max(1, this.#parts.length);
-    const box = this.view?.getBoundingClientRect();
-    if (!box?.width || !this.city) return;
+    // Its size in the page, and not how large it looks while it comes closer or goes away again.
+    const box = { width: this.view?.clientWidth, height: this.view?.clientHeight };
+    if (!box.width || !this.city) return;
     const cols = Math.ceil(Math.sqrt(n));
     const rows = Math.ceil(n / cols);
     const start = i => ROAD + i * LOT + Math.floor(i / 2) * ROAD;
@@ -1036,7 +1044,18 @@ export class MyCity extends HTMLElement {
       b.addEventListener('click', () => this.enter());
       return b;
     })());
-    place(gate, this.gateTop, 62);
+    const news =
+      this.getAttribute('updates') === 'no'
+        ? null
+        : customElements
+            .get('open-a-gate')
+            ?.newer?.(this.getAttribute('server') ?? '', this.getAttribute('network') ?? undefined);
+    if (gate.title !== (news ? `Version ${news.version} is out` : '')) {
+      gate.title = news ? `Version ${news.version} is out` : '';
+      gate.innerHTML = `Open a Gate${news ? ARROW : ''}`;
+      gate.append(el('span', { className: 'sr', textContent: news ? `, ${gate.title.toLowerCase()}` : '' }));
+    }
+    place(gate, this.gateTop, news ? 74 : 62);
     const had = new Map([...this.labels.children].filter(n => n.dataset.id).map(n => [n.dataset.id, n]));
     fill(this.labels, [
       ...this.#parts.map(p => {
@@ -1124,13 +1143,12 @@ export class MyCity extends HTMLElement {
   }
 
   enter() {
-    const box = this.view.getBoundingClientRect();
     const [x, y] = this.gateAt;
-    this.view.style.transformOrigin = `${(x / box.width) * 100}% ${(y / box.height) * 100}%`;
+    this.view.style.transformOrigin = `${x}px ${y}px`;
     this.view.style.transform = 'scale(3.2)';
     this.scene.classList.add('near');
     const gate = this.panel.querySelector('open-a-gate') ?? document.createElement('open-a-gate');
-    for (const a of ['light', 'server', 'network', 'remember'])
+    for (const a of ['light', 'server', 'network', 'remember', 'updates'])
       if (this.hasAttribute(a)) gate.setAttribute(a, this.getAttribute(a));
     const back = el('button', { type: 'button', className: 'back', textContent: 'Back to the city' });
     back.addEventListener('click', () => {
@@ -1138,7 +1156,7 @@ export class MyCity extends HTMLElement {
       this.view.style.transform = '';
       this.scene.classList.remove('near', 'in');
       this.#build();
-      this.gateLabel.focus();
+      this.gateLabel.focus({ preventScroll: true });
     });
     setTimeout(
       () => {

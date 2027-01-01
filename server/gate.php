@@ -10,6 +10,7 @@
  *   GET  gate.php?gates        the phone book, asked for at most once in ten minutes
  *   GET  gate.php?gate=PXBQP   one world, as it is right now
  *   POST gate.php?passes       {"to": "PXBQP", "code": "K7Q2-M9TD"}
+ *   GET  gate.php?picture=…    what one sees behind a gate, by the name that came with the world
  *   GET  gate.php              a bare page with the gate on it, to try it
  *
  * Put your key into key.txt in a folder that is NOT below your web folder, name that folder
@@ -19,7 +20,7 @@
  * @author      Marcopolo
  * @copyright   2026
  * @license     MIT License - https://github.com/CcMarc/openagate/blob/main/LICENSE.md
- * @version     1.0.0
+ * @version     1.1.0
  * @updated     12-31-2026
  * @github      https://github.com/CcMarc/openagate
  */
@@ -57,9 +58,17 @@ function network(string $method, string $path, ?array $body = null): array
     return is_array($answer) && ($answer['format'] ?? null) === 1 ? [curl_getinfo($ch, CURLINFO_RESPONSE_CODE), $answer] : [502, null];
 }
 
-/** The way into a private world comes with its pass. Its address is not for the page. */
+/**
+ * The way into a private world comes with its pass, so its address is not for the page. And its
+ * picture comes by way of this file, so that the browser talks to nobody else.
+ */
 function forPage(array $world): array
 {
+    global $network;
+    if (isset($world['picture'])) {
+        $name = str_replace("$network/pictures/", '', (string) $world['picture']);
+        $world['picture'] = preg_match(PICTURE, $name) ? "?picture=$name" : '';
+    }
     return ($world['door'] ?? '') === 'open' ? $world : array_diff_key($world, ['url' => 1]);
 }
 
@@ -72,6 +81,7 @@ function answer(array $data, int $status = 200): never
 }
 
 const SILENCE = ['error' => 'The network does not answer. Try again later.'];
+const PICTURE = '/^[\w-]+\.jpg$/D';
 
 if (!allowed()) {
     answer(['error' => 'This gate is not open to you. Its owner says in allowed() who may use it.'], 403);
@@ -115,6 +125,20 @@ if ((isset($_GET['gate']) || isset($_GET['passes'])) && !in_array($_SERVER['HTTP
 if (is_string($_GET['gate'] ?? null)) {
     [$status, $world] = network('GET', '/api/gates/' . rawurlencode($_GET['gate']));
     answer(forPage($world ?? SILENCE), $status);
+}
+
+// Everybody may see it, so no key goes along.
+if (is_string($_GET['picture'] ?? null)) {
+    $ch = curl_init("$network/pictures/" . (preg_match(PICTURE, $_GET['picture']) ? $_GET['picture'] : ''));
+    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 10]);
+    $picture = (string) curl_exec($ch);
+    if (curl_getinfo($ch, CURLINFO_RESPONSE_CODE) !== 200 || !str_starts_with($picture, "\xff\xd8\xff")) {
+        answer(['error' => 'There is no such picture.'], 404);
+    }
+    header('Content-Type: image/jpeg');
+    header('X-Content-Type-Options: nosniff');
+    header('Cache-Control: private, max-age=604800');
+    exit($picture);
 }
 
 if (isset($_GET['passes'])) {
