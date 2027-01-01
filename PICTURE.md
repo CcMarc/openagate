@@ -63,7 +63,9 @@ curl -sI https://city.harborview.example/.well-known/openagate.jpg    # status 2
 
 The network draws the picture anew, so nothing is left of the file but what one can see.
 
-**A new one** goes the same way. A new file at the address changes nothing by itself, and until the new one is let in the old one stays. **Take it away** works at once.
+**A new one** goes the same way, and until it is let in the old one stays. If your world changes often, choose **Come by themselves** on My world. The network then looks at the address about once a day, and a new picture needs no yes from the owner any more, only from whoever runs the network. So put only finished pictures there. **Take it away** works at once.
+
+What is behind the gate needs none of this. The network has no copy of your world, it only knows the way. Whoever goes through sees what stands there now.
 
 While your gate is closed or your world is dark, nobody sees it.
 

@@ -3,6 +3,21 @@
 File headers (`@version` / `@updated`) record the release that last modified
 each file, not the current release.
 
+## v1.2.0 (12-31-2026)
+
+A recipe and a program for showing a whole system, however large it is.
+
+- DEMO.md and `demo/`: your system draws itself in a place where nothing is
+  real, out of a day that is invented. A small program walks through it,
+  writes every page down as a finished file, and puts one script in front
+  that makes them behave: the clock, the search, what a press would do.
+- A check stops everything that looks real: names, secrets, addresses,
+  other hosts. Nothing is published until it finds nothing.
+- A tiny example to try it on, the harbor office of Harborview, and a test.
+- WORLD.md stays the short way for a handful of pages and leads there.
+- Nothing has changed in the gate, the city, the server part and the door.
+  So the lamp at your gate stays off.
+
 ## v1.1.0 (12-31-2026)
 
 The gate opens on the real pictures of the worlds, and a small lamp says

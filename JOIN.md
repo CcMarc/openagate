@@ -105,7 +105,7 @@ The lit ones come first, then the newest change. A dark world stays in the list 
 
 `picture` is what one sees behind the gate, a JPEG up to 1600 wide, and any page may show it. It is `""` when there is none, and then the gate opens on the skyline of the five signs. [PICTURE.md](PICTURE.md) says how a world gets one.
 
-`package` is the newest version of this repository and what is new in it. A gate that is older may say so to its owner. It never changes itself, see [UPDATE.md](UPDATE.md).
+`package` is the newest version of what one takes home from this repository, the gate and what belongs to it, and what is new in there. A gate that is older may say so to its owner. It never changes itself, see [UPDATE.md](UPDATE.md).
 
 **Without a key** any page may ask, from any site. Private worlds then come without their `url`, because their way in comes with the pass.
 

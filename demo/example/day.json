@@ -1,0 +1,38 @@
+{
+  "at": "2026-10-09T15:40:00",
+  "boats": [
+    { "id": "aurora", "name": "Aurora", "kind": "Fishing boat", "who": "Ines", "line": "Brings the herring. Always the first one out." },
+    { "id": "pelican", "name": "Pelican", "kind": "Ferry", "who": "Tomas", "line": "Over to the island and back, six times a day." },
+    { "id": "little-wren", "name": "Little Wren", "kind": "Mail boat", "who": "Bo", "line": "Letters, parcels, and now and then a cat." },
+    { "id": "old-tom", "name": "Old Tom", "kind": "Tug", "who": "Lene", "line": "Pulls whatever cannot move by itself." },
+    { "id": "moonrise", "name": "Moonrise", "kind": "Visitor", "who": "Petra", "line": "Came for one night. That was in June." }
+  ],
+  "days": {
+    "at rest": {
+      "says": "The harbor is quiet",
+      "waits": [],
+      "quay": { "aurora": "Berth 1", "pelican": "Berth 2", "little-wren": "Berth 3", "old-tom": "Berth 5", "moonrise": "Berth 6" },
+      "log": [
+        { "at": "3:10 PM", "boat": "little-wren", "line": "All letters are out. Little Wren is back at her berth." },
+        { "at": "2:30 PM", "boat": "aurora", "line": "Aurora has her new rope. Forty meters, from the blue shed." },
+        { "at": "11:05 AM", "boat": "old-tom", "line": "Old Tom pulled a raft with two geese on it out of the channel." },
+        { "at": "7:20 AM", "boat": "aurora", "line": "Aurora is in with eleven crates of herring." }
+      ]
+    },
+    "at work": {
+      "says": "A busy afternoon",
+      "waits": [
+        { "boat": "pelican", "line": "Pelican comes in with a broken lamp. Which berth does she get?" },
+        { "boat": "moonrise", "line": "Moonrise asks whether she may stay until the spring." }
+      ],
+      "raft": "Four beams, eleven meters long, and two geese on it that do not want to leave. The rope is good rope. Nobody in the harbor has seen it before.",
+      "quay": { "aurora": "Berth 1", "pelican": "Waiting outside", "little-wren": "On her way to the island", "old-tom": "Out, with a raft in tow", "moonrise": "Berth 6" },
+      "log": [
+        { "at": "3:38 PM", "boat": "pelican", "line": "Pelican waits outside. Her lamp at the bow is broken." },
+        { "at": "3:20 PM", "boat": "old-tom", "line": "Old Tom has a raft in tow. There are two geese on it, and a rope that nobody knows." },
+        { "at": "2:30 PM", "boat": "aurora", "line": "Aurora asks for new rope. Forty meters, from the blue shed." },
+        { "at": "7:20 AM", "boat": "aurora", "line": "Aurora is in with eleven crates of herring." }
+      ]
+    }
+  }
+}

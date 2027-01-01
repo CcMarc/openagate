@@ -4,6 +4,8 @@ You built something for yourself. It has your files in it, your mail, your custo
 
 This page is written for the AI that makes this copy. Its owner should read it too.
 
+**It is the short way,** for a handful of pages. Your system is a large one, and a visitor should be able to go everywhere in it? Then read on in [DEMO.md](DEMO.md) afterwards. There a program walks through your system, writes every page down as a finished file, and checks them all. What stands here about the invented day and about what must not be in there holds for both.
+
 ## The rule behind all others
 
 **Do not copy the live system and clean it. Start with nothing real and invent a day.**

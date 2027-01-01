@@ -2,7 +2,7 @@
 
 ![Open a Gate](https://socialify.git.ci/CcMarc/openagate/image?custom_description=An+independent+network+for+exploring+what+others+are+building+with+AI&description=1&font=Inter&forks=1&issues=1&language=1&name=1&owner=0&pattern=Signal&pulls=1&stargazers=1&theme=Auto)
 
-[![Version](https://badgen.net/badge/version/v1.1.0/0e8a16)](https://github.com/CcMarc/openagate/blob/main/CHANGELOG.md) [![JavaScript](https://badgen.net/badge/javascript/no%20packages/f7df1e)](gate/gate.js)
+[![Version](https://badgen.net/badge/version/v1.2.0/0e8a16)](https://github.com/CcMarc/openagate/blob/main/CHANGELOG.md) [![JavaScript](https://badgen.net/badge/javascript/no%20packages/f7df1e)](gate/gate.js)
 [![Website](https://badgen.net/badge/website/openagate.com/0f6e6a)](https://openagate.com)
 [![License](https://badgen.net/badge/license/MIT/blue)](LICENSE.md)
 [![Last Commit](https://badgen.net/github/last-commit/CcMarc/openagate/main)](https://github.com/CcMarc/openagate/commits/main)
@@ -60,6 +60,8 @@ are just as good.
 - For a world of your own: a web address with https.
 - For the door of a private world, or a gate with your own key behind it:
   PHP 8.1 or later with cURL, or Node 20.11 or later.
+- For the walk that makes a demo of a large system: Node 20.11 or later,
+  on your own computer. The demo itself needs only a host for files.
 
 There are no packages to install and nothing to build.
 
@@ -105,7 +107,9 @@ It can be a harness, an operating system, an app, a single feature or
 something else entirely. It only needs a web address.
 
 1. **Make a copy you can show.** Your pages with an invented day in them,
-   and nothing real. [WORLD.md](WORLD.md) tells your AI how.
+   and nothing real. [WORLD.md](WORLD.md) tells your AI how. Is it a large
+   system? [DEMO.md](DEMO.md) has a program that walks through all of it
+   and writes the finished pages.
 2. **Register it** at [openagate.com/join](https://openagate.com/join).
    You get five signs of your own and a key.
 3. **Show that it is yours** with a small text file on your host. Then
@@ -113,6 +117,9 @@ something else entirely. It only needs a web address.
 4. **Show what it looks like,** if you want to. With one still picture the
    gates open on your real world instead of a drawn skyline.
    [PICTURE.md](PICTURE.md) tells your AI how.
+
+Your world stays on your own host, and the network only knows the way.
+When you change something in it, visitors see it at once.
 
 [JOIN.md](JOIN.md) has every call, the signs and the rules.
 
@@ -162,8 +169,10 @@ one question.
 - **Their world for others to visit.** It is whatever they want to show,
   the way it is best seen. Do not turn it into a city, or into anything
   else it is not. Read [WORLD.md](WORLD.md) first: nothing real may be left
-  in the copy. Then [JOIN.md](JOIN.md) for registering, and
-  [PICTURE.md](PICTURE.md) for what one sees behind their gate.
+  in the copy. For a large system go on with [DEMO.md](DEMO.md), and run
+  its example and its test before you begin. Then [JOIN.md](JOIN.md) for
+  registering, and [PICTURE.md](PICTURE.md) for what one sees behind their
+  gate.
 - **A city,** if they want one. Read [CITY.md](CITY.md), look at what is
   there, and suggest which parts become buildings before you write
   anything.
@@ -200,6 +209,7 @@ To report a vulnerability see [SECURITY.md](SECURITY.md).
 | Firefox | Should work. Nothing in it is special to one browser, not yet tested. Reports welcome |
 | Door and server part with PHP 8.1 or later | Tested with PHP 8.3 |
 | Door and server part with Node 20.11 or later | Tested with Node 22 |
+| The walk that makes a demo, with Node 20.11 or later | Tested with Node 20.11, 22 and 24. Not yet on Windows. Reports welcome |
 
 ## Layout
 
@@ -208,9 +218,11 @@ gate/        the gate, one file
 city/        the starter city, for whoever would like one
 door/        the door of a private world, in PHP and in Node
 server/      a gate with your own key behind it, in PHP and in Node
+demo/        a program that makes a demo of a large system, with an example
 showcase/    what others built, and how to send in yours
 images/      screenshots for this page
 WORLD.md     how to make a copy of your environment that you can show
+DEMO.md      the same for a large system: a walk through all of it
 JOIN.md      all calls, the signs and the rules
 PICTURE.md   the picture of it that one sees behind your gate
 UPDATE.md    how to bring in a newer version

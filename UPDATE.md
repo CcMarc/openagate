@@ -37,4 +37,5 @@ No difference? Then it is simply replaced. Every difference belongs to the owner
 
 | To version | |
 |---|---|
+| 1.2.0 | Nothing at the gate. It brings [DEMO.md](DEMO.md), for showing a large system. |
 | 1.1.0 | A page with a Content-Security-Policy needs `img-src https://openagate.com` as well, otherwise the gate opens on the skylines. A server part of your own in front of the network gets a fourth address, `?picture=`, see the first lines of [`server/gate.mjs`](server/gate.mjs). A door of your own may leave `/.well-known/openagate.jpg` open, see [PICTURE.md](PICTURE.md). |
