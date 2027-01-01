@@ -88,14 +88,17 @@ curl https://openagate.com/api/gates
   {"address": "PXBQP", "name": "Harborview", "line": "A harbor town that builds itself at night",
    "url": "https://city.harborview.example/", "door": "open", "color": "#ff7a59",
    "version": "2.4", "news": "The lighthouse keeper has a dog now",
-   "changed": "2027-01-04T15:00:00Z", "lit": true},
+   "changed": "2027-01-04T15:00:00Z", "lit": true,
+   "picture": "https://openagate.com/pictures/3556d645f8d3adcad7c7f494.jpg"},
   {"address": "0000H", "name": "Pier Zero", "line": "The test world, open to everybody. Its code is TEST-GATE.",
    "door": "code", "color": "#ffb52e", "version": "1", "news": "Tells you which world you came from",
-   "changed": "2027-01-01T00:00:00Z", "lit": true}
+   "changed": "2027-01-01T00:00:00Z", "lit": true, "picture": ""}
 ]}
 ```
 
 The lit ones come first, then the newest change. A dark world stays in the list with `"lit": false`. `version` and `news` are `""` when nobody said anything.
+
+`picture` is what one sees behind the gate, a JPEG up to 1600 wide, and any page may show it. It is `""` when there is none, and then the gate opens on the skyline of the five signs. [PICTURE.md](PICTURE.md) says how a world gets one.
 
 **Without a key** any page may ask, from any site. Private worlds then come without their `url`, because their way in comes with the pass.
 
