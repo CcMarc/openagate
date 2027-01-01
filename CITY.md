@@ -64,7 +64,7 @@ document.querySelector('my-city').set(city);   // the same object as in city.jso
 | `link` | Where one gets to from there. May be left out. |
 | `color` | Like `#4a90a4`. May be left out. |
 
-**`moves`** are the trucks, up to 24. Each drives from one building to another as long as it is in the file, with a load in the color of the building it comes from.
+**`moves`** are the trucks, up to 24. Each comes out of the garage of one building and drives to the garage of another, again and again, as long as it is in the file. Its load has the color of the building it comes from. Trucks wait for each other, so with many of them not all are on the road at the same time.
 
 ## How to fill it
 
@@ -78,7 +78,7 @@ document.querySelector('my-city').set(city);   // the same object as in city.jso
 
 **5. Write the file.** A small script or an endpoint that puts the current state into `city.json`. Every few seconds is enough. Write to a new file and rename it, so that nobody reads half of one. The list of parts comes out of the system too: what is new gets its building by itself, and what is gone loses it.
 
-**6. Let only real things drive.** A truck is a task that is being handed over right now, a message on its way, a file that is copied. When it has arrived, it leaves the file. No traffic just because it looks nice.
+**6. Let only real things drive.** A truck is a task that is being handed over right now, a message on its way, a file that is copied. When it has arrived, it leaves the file. No traffic just because it looks nice. People on the walks, gulls and boats are another matter: they mean nothing and are only there because a town without them looks empty. With `PEOPLE` and `GULLS` in the first lines of `city-3d.js` they can be turned off.
 
 **7. Lead somewhere.** Give each part a `link` to the page where one can do something about it. The city shows where to look, and the work is done there.
 
@@ -94,7 +94,7 @@ document.querySelector('my-city').set(city);   // the same object as in city.jso
 
 ## Make it your own
 
-Both files are a start and not a frame. Every kind of building is a few lines in `BUILDINGS` of `city/city-3d.js`, and for the flat city in `#building()` of `city/city.js`. Add a harbor, a train, your own house. Let the same city answer a second question by changing one thing: with costs, a building stands as high as what it cost this month. Let it get dark when everybody has gone home. When it looks like nothing in here any more, [send it in](showcase).
+Both files are a start and not a frame. Every kind of building is one function in `BUILDINGS` of `city/city-3d.js`, and for the flat city in `#building()` of `city/city.js`. Add a harbor, a train, your own house. Let the same city answer a second question by changing one thing: with costs, a building stands as high as what it cost this month. Let it get dark when everybody has gone home. When it looks like nothing in here any more, [send it in](showcase).
 
 The gate moves along: `<my-city>` opens it by itself. In a city that you draw yourself, put `<open-a-gate>` where it fits, or start it from your own gate with `document.querySelector('open-a-gate').dial('PXBQP')`. When a newer version of this package is out, its sign gets a small arrow. `<my-city updates="no">` never shows it.
 

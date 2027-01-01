@@ -43,6 +43,7 @@ To catch up, read [CHANGELOG.md](CHANGELOG.md) from that version up to the newes
 
 | To version | |
 |---|---|
+| 1.7.0 | Nothing at the gate. Only the starter city is new: copy `city.js` and `city-3d.js` again. Did the owner change the buildings in `BUILDINGS`? They move over as they are. Each one has a garage for the trucks beside it now, so the right side of a building stays free from x = 0.42 on. |
 | 1.6.1 | Nothing at the gate. Only the starter city is new: copy `city.js` and `city-3d.js` again. |
 | 1.6.0 | Nothing at the gate. The starter city stands in three dimensions: copy [`city/city-3d.js`](city/city-3d.js) beside the new `city.js`. `city.json` stays as it is. Did the owner change the buildings in `#building()`? Then ask: build them anew in the new file, or keep the city flat with `look="flat"`. |
 | 1.5.0 | `gate.js`, the server part and the door are new. Has the world a dark and a light mode? Then it can show a second picture, see [PICTURE.md](PICTURE.md). A server part of your own changes `picture_light` the same way as `picture`, and a door of your own leaves `/.well-known/openagate-light.jpg` open. |

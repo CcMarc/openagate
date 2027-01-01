@@ -2,7 +2,7 @@
 
 ![Open a Gate](https://socialify.git.ci/CcMarc/openagate/image?custom_description=An+independent+network+for+exploring+what+others+are+building+with+AI&description=1&font=Inter&forks=1&issues=1&language=1&name=1&owner=0&pattern=Signal&pulls=1&stargazers=1&theme=Auto)
 
-[![Version](https://badgen.net/badge/version/v1.6.1/0e8a16)](https://github.com/CcMarc/openagate/blob/main/CHANGELOG.md) [![JavaScript](https://badgen.net/badge/javascript/no%20packages/f7df1e)](gate/gate.js)
+[![Version](https://badgen.net/badge/version/v1.7.0/0e8a16)](https://github.com/CcMarc/openagate/blob/main/CHANGELOG.md) [![JavaScript](https://badgen.net/badge/javascript/no%20packages/f7df1e)](gate/gate.js)
 [![Website](https://badgen.net/badge/website/openagate.com/0f6e6a)](https://openagate.com)
 [![License](https://badgen.net/badge/license/MIT/blue)](LICENSE.md)
 [![Last Commit](https://badgen.net/github/last-commit/CcMarc/openagate/main)](https://github.com/CcMarc/openagate/commits/main)
@@ -131,7 +131,7 @@ building, its windows show whether it works right now, and what moves
 between them drives through the streets. Turn it as you like. Press a
 building, and everything that cannot do without it goes dark.
 
-![The starter city at night](images/city-night.jpg)
+![The starter city by day](images/city-day.jpg)
 
 ![Press a building and see what stops without it](images/what-stands-on-what.jpg)
 

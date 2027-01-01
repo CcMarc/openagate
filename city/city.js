@@ -19,7 +19,7 @@
  * @author      Marcopolo
  * @copyright   2026
  * @license     MIT License - https://github.com/CcMarc/openagate/blob/main/LICENSE.md
- * @version     1.6.1
+ * @version     1.7.0
  * @updated     01-01-2027
  * @github      https://github.com/CcMarc/openagate
  */
@@ -139,6 +139,9 @@ sheet.replaceSync(`
   .solid.up { opacity: 1; }
   .solid.on { cursor: pointer; }
   .solid:active { cursor: grabbing; }
+  /* The names come with the picture, and not before it. */
+  .names { opacity: 0; transition: opacity .8s; }
+  .up + .names { opacity: 1; }
   .head {
     position: absolute;
     left: 20px;
@@ -148,6 +151,8 @@ sheet.replaceSync(`
     text-shadow: 0 1px 6px rgb(4 16 22 / .6);
   }
   :host(.day) .head { text-shadow: 0 1px 6px rgb(255 255 255 / .7); }
+  /* Over real water letters are white, by day too. */
+  :host(.day) .deep .head { color: #fff; text-shadow: 0 1px 2px rgb(6 38 56 / .8), 0 0 12px rgb(6 38 56 / .7); }
   h2 { font-size: 1.4rem; line-height: 1.2; }
   .label {
     position: absolute;
@@ -295,7 +300,7 @@ sheet.replaceSync(`
     .card { display: none; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .view, .solid { transition: none; }
+    .view, .solid, .names { transition: none; }
   }
 `);
 
@@ -363,7 +368,7 @@ export class MyCity extends HTMLElement {
     root.adoptedStyleSheets = [sheet];
     this.canvas = el('canvas');
     this.canvas.setAttribute('aria-hidden', 'true');
-    this.labels = el('div');
+    this.labels = el('div', { className: 'names' });
     this.view = el('div', { className: 'view' }, this.canvas, this.labels);
     this.view.addEventListener('transitionend', () => this.#label());
     this.heading = el('h2');
@@ -455,12 +460,14 @@ export class MyCity extends HTMLElement {
     this.turn.hidden = false;
     // A phone that needs the memory takes the picture away, and gives it back later.
     solid.addEventListener('webglcontextlost', e => e.preventDefault());
-    solid.addEventListener('webglcontextrestored', () => {
-      town.again();
+    solid.addEventListener('webglcontextrestored', async () => {
+      await town.again();
       this.#run();
     });
+    town.changed = this.#run;
     this.canvas.replaceWith(solid);
     this.canvas = solid;
+    this.scene.classList.add('deep');
     return town;
   }
 
@@ -581,6 +588,7 @@ export class MyCity extends HTMLElement {
     ];
     this.#label();
     this.#draw(0);
+    this.canvas.classList.add('up');
     this.#run();
   }
 

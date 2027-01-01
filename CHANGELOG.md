@@ -3,6 +3,21 @@
 File headers (`@version` / `@updated`) record the release that last modified
 each file, not the current release.
 
+## v1.7.0 (01-01-2027)
+
+The starter city looks real.
+
+- Every building, tree and boat has its real shape now, and every surface
+  is what it is: glass with rooms behind it, brick, tiles, steel, leaves. The
+  sea mirrors the town, by day and by night.
+- Trucks come out of one garage and drive into another. They wait for each
+  other and for the people on the walks, so nobody drives through anybody.
+- People, gulls and boats make the town less empty. They mean nothing, and
+  two numbers in the first lines of `city-3d.js` turn them off.
+- A slow computer gets a simpler picture by itself.
+- To update the city, copy `city.js` and `city-3d.js` again. `city.json`
+  stays as it is.
+
 ## v1.6.1 (01-01-2027)
 
 - The windows of the starter city are sharp on every screen. On some
