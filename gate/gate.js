@@ -606,7 +606,7 @@ export class OpenAGate extends HTMLElement {
         'p',
         { className: 'foot' },
         el('a', { href: this.network.network, target: '_blank', rel: 'noopener', textContent: 'Open a Gate' }),
-        ' shows people the worlds others built with AI.',
+        ' is an independent network for exploring what others are building with AI.',
       ),
     );
     this.all = el(

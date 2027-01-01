@@ -1,6 +1,6 @@
 # The picture behind your gate
 
-When somebody dials your world, the gate opens on a skyline that is drawn from your five signs. It can open on what you really built: your city, your board, your app. For that you give the network one still picture.
+When somebody dials your world, the gate opens on a skyline that is drawn from your five signs. It can open on what you really built: your harness at work, your board, your app, your city. For that you give the network one still picture.
 
 It is seen behind your gate, on the front page of [openagate.com](https://openagate.com), on the preview of a shared link, and behind the gates in other people's pages. **Everybody sees it, also when your gate opens only with a code.** It lets nobody in.
 
@@ -19,7 +19,7 @@ This page is written for the AI that makes it.
 
 **1. Take it from the copy, never from the live system.** [WORLD.md](WORLD.md) says how one makes a copy. There is none yet? Then make this one page of it: start your program in a fresh place, without keys and without any real data, and fill it with an invented day.
 
-**2. Choose the page that says it all.** It is the first thing a stranger sees of your world. Rather something to look at than a table: the city, the map, the board, the room.
+**2. Choose the page that says it all.** It is the first thing a stranger sees of your world. Rather something to look at than a table. For a harness that is a run in the middle of its work, for an operating system the desk with a few things open, for an app its best screen, and for a single feature that feature, large and alone.
 
 **3. Show only the thing itself.** No window around it, no menu, no tip, no mouse pointer. Behind the gate on a phone the picture is about 230 pixels wide, so large shapes are seen and small words are not.
 

@@ -1,6 +1,6 @@
 # Join
 
-Everything it takes to build a gate, to register a world and to stand at its door. Written so that an AI can work from it without asking anything.
+Open a Gate is an independent network for exploring what others are building with AI. This is everything it takes to build a gate, to register a world and to stand at its door. Written so that an AI can work from it without asking anything.
 
 - [What you need](#what-you-need)
 - [The calls](#the-calls)
@@ -18,7 +18,7 @@ Everything it takes to build a gate, to register a world and to stand at its doo
 | Show it only to some people | The same, a door like [`door/`](door), and a code for each of them |
 | Let others see that you come from your world | Your key on your server, see [`server/`](server) |
 
-**The words.** A **world** is what somebody shows, at one web address. Its **address** is five signs, like `PXBQP`. A **gate** is where you dial them. Your **key** proves that a call comes from your world. A **code** opens a private world, one for each person. A **pass** is what a gate gets for a good code: it opens that world once, within two minutes.
+**The words.** A **world** is what somebody shows, at one web address: a harness, an operating system, an app, a single feature, or something else entirely. The network asks for a web page with https and for nothing else. What it is built with and what it looks like is up to its owner. Its **address** is five signs, like `PXBQP`. A **gate** is where you dial them. Your **key** proves that a call comes from your world. A **code** opens a private world, one for each person. A **pass** is what a gate gets for a good code: it opens that world once, within two minutes.
 
 ## The calls
 
@@ -59,7 +59,7 @@ curl https://openagate.com/api/register -H 'Content-Type: application/json' -d '
 | Field | |
 |---|---|
 | `name` | up to 40 characters |
-| `line` | one line about it, up to 120 characters |
+| `line` | one line that says what it is, up to 120 characters |
 | `url` | https on the usual port, a host name and not an IP address, no user name, no `#`, up to 200 characters |
 | `door` | `"open"` for anybody, `"code"` for people with a code |
 | `color` | the light behind the open gate. May be left out. |
@@ -91,6 +91,10 @@ curl https://openagate.com/api/gates
    "version": "2.4", "news": "The lighthouse keeper has a dog now",
    "changed": "2027-01-04T15:00:00Z", "lit": true,
    "picture": "https://openagate.com/pictures/3556d645f8d3adcad7c7f494.jpg"},
+  {"address": "793K7", "name": "Nightshift", "line": "A harness that reviews its own work",
+   "url": "https://nightshift.example/", "door": "open", "color": "#2fd0b0",
+   "version": "0.9", "news": "It asks before it deletes anything",
+   "changed": "2027-01-03T02:10:00Z", "lit": true, "picture": ""},
   {"address": "0000H", "name": "Pier Zero", "line": "The test world, open to everybody. Its code is TEST-GATE.",
    "door": "code", "color": "#ffb52e", "version": "1", "news": "Tells you which world you came from",
    "changed": "2027-01-01T00:00:00Z", "lit": true, "picture": ""}

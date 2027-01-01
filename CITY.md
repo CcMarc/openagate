@@ -1,5 +1,7 @@
 # Your own city
 
+A city is one way to show a system, and nobody needs one to take part. This page is for whoever would like one.
+
 A dashboard tells you numbers. A city tells you at a glance how things are: where there is light, somebody works, and where a lamp blinks, somebody waits for you. Press a building, and everything that cannot do without it goes dark. **What stands on what** is the question that is worth a city.
 
 This is a small one to start with. It draws your system from one JSON file, and the gate to the other worlds stands on its pier.

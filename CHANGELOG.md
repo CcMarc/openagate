@@ -16,6 +16,9 @@ when a newer version is out.
   `updates="no"` switches the lamp off.
 - The server part passes the pictures on, so a browser that talks only to
   your own server sees them too. The door hands out the one of its world.
+- The papers say from the first line on what this is: an independent network
+  for exploring what others are building with AI. Anything fits behind a
+  gate, and a city is one way to show a system.
 - Fixed: in a large window the starter city was out of place after one went
   back to it from the gate.
 

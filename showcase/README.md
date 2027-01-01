@@ -1,12 +1,12 @@
 # Showcase
 
-Gates and cities that people built, with everything it takes to build them. What stands here also stands on [openagate.com](https://openagate.com).
+What people built with AI and share for others to build on, each with its files. What stands here also stands on [openagate.com](https://openagate.com).
 
 Nobody has sent in anything yet. Yours could be the first.
 
 ## Send in yours
 
-You built a gate that looks like nothing in this repository, or a city, or both? Show it, so that others get ideas.
+A gate that looks like nothing in this repository, a way to show a system, one good feature, a harness, a whole environment: show it, so that others get ideas. It may be built with anything.
 
 1. **Make a folder** here with a short name in lower case, like `harborview`.
 2. **Put these into it:**
