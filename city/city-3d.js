@@ -13,7 +13,7 @@
  * @author      Marcopolo
  * @copyright   2027
  * @license     MIT License - https://github.com/CcMarc/openagate/blob/main/LICENSE.md
- * @version     1.6.0
+ * @version     1.6.1
  * @updated     01-01-2027
  * @github      https://github.com/CcMarc/openagate
  */
@@ -69,6 +69,8 @@ const TALL = 2;
 class Shape {
   points = [];
   corners = [];
+  /** How many walls with windows there are. Each has its own ones, so none is lit like another. */
+  walls = 0;
   /** @param {number} part which building this is, so that it gets its light. 0 for everything else */
   constructor(part = 0) {
     this.part = part;
@@ -93,7 +95,9 @@ class Shape {
       const j = (i + 1) % 4;
       const u = cell ? Math.max(1, Math.round((i % 2 ? d : w) / cell[0])) : 1;
       const v = cell ? Math.max(1, Math.round(h / cell[1])) : 1;
-      this.face([low[i], low[j], high[j], high[i]], color, { made, style, uv: by(2, 0, 0, u, 0, u, v, 0, v) });
+      const a = cell ? 8 * (this.walls++ % 20) : 0;
+      const uv = by(2, a, 0, a + u, 0, a + u, v, a, v);
+      this.face([low[i], low[j], high[j], high[i]], color, { made, style, uv });
     }
     return this.face(high, top, { made: made === WINDOWS || made === STRIP ? MATTE : made });
   }
@@ -116,10 +120,12 @@ class Shape {
       const t = (i / sides) * 2 * Math.PI;
       return [x + Math.cos(t) * q, e, z - Math.sin(t) * q];
     };
+    const a = 8 * (this.walls % 20);
+    if (o.made === WINDOWS) this.walls += Math.ceil(sides / 8);
     for (let i = 0; i < sides; i++)
       this.face([at(i, r, y), at(i + 1, r, y), at(i + 1, top, y + h), at(i, top, y + h)], color, {
         ...o,
-        uv: by(2, i, 0, i + 1, 0, i + 1, rows, i, rows),
+        uv: by(2, a + i, 0, a + i + 1, 0, a + i + 1, rows, a + i, rows),
       });
     const lid = Array.from({ length: sides }, (_, i) => at(i, top, y + h));
     return this.face(lid, cap, { made: o.made === WINDOWS ? MATTE : o.made });
@@ -684,9 +690,10 @@ uniform vec4 uLit;
 uniform mat4 uShade;
 uniform sampler2DShadow uShadow;
 uniform sampler2D uLights;
-uniform float uTime, uMirror, uNight, uSoft, uFar;
+uniform float uTime, uMirror, uNight, uSoft, uFar, uLooks;
 ${NOISE}
 out vec4 oColor;
+const vec2 PLACES[4] = vec2[4](vec2(-.125, -.375), vec2(.375, -.125), vec2(-.375, .125), vec2(.125, .375));
 float shadow(vec3 p, vec3 n) {
   vec3 c = (uShade * vec4(p + n * .02, 1.)).xyz * .5 + .5;
   if (min(c.x, c.y) < 0. || max(max(c.x, c.y), c.z) > 1.) return 1.;
@@ -700,27 +707,33 @@ void main() {
   vec3 n = normalize(vNormal), a = vColor, glow = vec3(0);
   float m = vKind.x, h = vPos.y, lit = vState.x, live = 1. - vState.y;
   if (m == ${WINDOWS}.) {
-    // One cell of uv is one window, and each of them knows by itself when its light goes on.
-    vec2 w = fract(vUv), id = floor(vUv);
-    float r = hash(id * 1.37 + vKind.y * .731 + floor(dot(n, vec3(3., 0., 7.)))), s = vKind.z;
-    vec4 edge = s < .5 ? vec4(.22, .78, .24, .8) : s < 1.5 ? vec4(.03, .97, .3, .84) : vec4(.1, .9, .05, .95);
-    vec2 px = fwidth(vUv) * .75, low = smoothstep(edge.xz - px, edge.xz + px, w), high = 1. - smoothstep(edge.yw - px, edge.yw + px, w);
-    float in_ = low.x * low.y * high.x * high.y;
-    vec3 v = normalize(vPos - uEye), back = reflect(v, n);
+    // One cell of uv is one window, and each of them knows by itself when its light goes on. From
+    // afar it is hardly wider than a pixel, so each pixel looks at four places. In the water one is enough.
+    int looks = uMirror > .5 ? 1 : int(uLooks);
+    float part = 1. / float(looks);
+    vec4 edge = vKind.z < .5 ? vec4(.22, .78, .24, .8) : vKind.z < 1.5 ? vec4(.03, .97, .3, .84) : vec4(.1, .9, .05, .95);
+    vec2 dx = dFdx(vUv), dy = dFdy(vUv), px = fwidth(vUv) * (looks > 1 ? .4 : .75) + 1e-4;
+    vec3 back = reflect(normalize(vPos - uEye), n), wall = a;
     vec3 glass = mix(vec3(.03, .05, .065), uSky * (.5 + .5 * max(back.y, 0.)), mix(.55, .1, uNight));
-    float on = step(r, lit), kind = fract(r * 17.3);
-    vec3 warm = mix(vec3(1., .6, .22), vec3(1., .83, .55), kind);
-    // Where somebody works there are screens, and a screen is never quite still.
-    if (kind > .84) warm = vec3(.45, .9, .95) * (1. - .25 * vState.w * step(.5, hash(id + floor(uTime * 3. + r * 9.))));
-    a = mix(a, mix(glass, warm * .62, on * (1. - uNight)), in_);
-    glow = warm * in_ * on * mix(.12, .5 + .7 * fract(r * 41.), uNight);
+    a = vec3(0);
+    for (int i = 0; i < looks; i++) {
+      vec2 uv = looks > 1 ? vUv + dx * PLACES[i].x + dy * PLACES[i].y : vUv, w = fract(uv), id = floor(uv);
+      vec2 low = smoothstep(edge.xz - px, edge.xz + px, w), high = 1. - smoothstep(edge.yw - px, edge.yw + px, w);
+      float in_ = low.x * low.y * high.x * high.y, r = hash(id * 1.37 + vKind.y * .731), on = step(r, lit), kind = fract(r * 17.3);
+      vec3 warm = mix(vec3(1., .6, .22), vec3(1., .83, .55), kind);
+      // Where somebody works there are screens, and a screen is never quite still.
+      if (kind > .84) warm = vec3(.45, .9, .95) * (1. - .25 * vState.w * step(.5, hash(id + floor(uTime * 3. + r * 9.))));
+      a += mix(wall, mix(glass, warm * .62, on * (1. - uNight)), in_) * part;
+      glow += warm * in_ * on * mix(.12, .5 + .7 * fract(r * 41.), uNight) * part;
+    }
   } else if (m == ${LAMP}.) glow = a * mix(.25, 2.6, uNight) * (vKind.y > .5 ? smoothstep(0., .2, lit) * live : 1.);
   else if (m == ${SIGNAL}.) glow = a * 2.6;
   else if (m == ${GROUND}.) a *= .88 + .24 * (noise(vPos.xz * 9.) * .5 + noise(vPos.xz * 31.) * .5);
   else if (m == ${LEAF}.) a *= .8 + .45 * noise(vPos.xz * 7. + h * 5.);
   else if (m == ${STRIP}.) {
     // A line of light that runs up the wall as long as there is work.
-    float run = fract(floor(vUv.y) / 9. - uTime * .55), dot_ = step(.18, fract(vUv.y)) * step(fract(vUv.y), .82);
+    float run = fract(floor(vUv.y) / 9. - uTime * .55), y = fract(vUv.y), e = fwidth(vUv.y) * .6 + 1e-4;
+    float dot_ = smoothstep(.18 - e, .18 + e, y) * fall(.82 - e, .82 + e, y);
     glow = a * dot_ * mix(.1, .12 + 2.4 * smoothstep(.45, 1., run), vState.w) * live * mix(.5, 1., uNight);
   }
   // What stops with something else loses its color, not only its light.
@@ -912,9 +925,9 @@ const PROGRAMS = {
 
 /** How much goes into a picture. It starts with the most, and a slow computer gets less. */
 const LEVELS = [
-  { dpr: 1, samples: 0, mirror: 0, glow: 0, soft: 0, shade: 1024 },
-  { dpr: 1.5, samples: 4, mirror: 0.35, glow: 1, soft: 0, shade: 2048 },
-  { dpr: 2, samples: 4, mirror: 0.5, glow: 1, soft: 1, shade: 2048 },
+  { dpr: 1, samples: 0, looks: 1, mirror: 0, glow: 0, soft: 0, shade: 1024 },
+  { dpr: 1.5, samples: 4, looks: 4, mirror: 0.35, glow: 1, soft: 0, shade: 2048 },
+  { dpr: 2, samples: 4, looks: 4, mirror: 0.5, glow: 1, soft: 1, shade: 2048 },
 ];
 const NIGHT = {
   sun: unit([-0.35, 0.8, 0.5]),
@@ -1662,6 +1675,7 @@ export class Town {
       uLit: this.lit,
       uShade: this.#sun(l.sun),
       uSoft: level.soft,
+      uLooks: level.looks,
       uMirror: 0,
       uShadow: 0,
       uLights: 1,

@@ -3,6 +3,14 @@
 File headers (`@version` / `@updated`) record the release that last modified
 each file, not the current release.
 
+## v1.6.1 (01-01-2027)
+
+- The windows of the starter city are sharp on every screen. On some
+  graphics cards they flickered.
+- In a narrow place the city is higher now. The names find room, and the
+  gate fits in without a second bar to scroll with.
+- To update the city, copy `city.js` and `city-3d.js` again.
+
 ## v1.6.0 (01-01-2027)
 
 The starter city stands in three dimensions.

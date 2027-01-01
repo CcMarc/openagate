@@ -19,7 +19,7 @@
  * @author      Marcopolo
  * @copyright   2026
  * @license     MIT License - https://github.com/CcMarc/openagate/blob/main/LICENSE.md
- * @version     1.6.0
+ * @version     1.6.1
  * @updated     01-01-2027
  * @github      https://github.com/CcMarc/openagate
  */
@@ -123,7 +123,15 @@ sheet.replaceSync(`
   button { font: inherit; color: inherit; }
   :focus-visible { outline: 3px solid var(--lamp); outline-offset: 2px; }
   :host(.day) :focus-visible { outline-color: var(--ink); }
-  .scene { position: relative; overflow: hidden; overflow: clip; background: #06141c; aspect-ratio: 16 / 9; }
+  .scene {
+    position: relative;
+    overflow: hidden;
+    overflow: clip;
+    background: #06141c;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    min-height: 604px;
+  }
   :host(.day) .scene { background: #7aa6b3; }
   .view { position: absolute; inset: 0; transition: transform .7s cubic-bezier(.5, .02, .24, 1); }
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -135,7 +143,8 @@ sheet.replaceSync(`
     position: absolute;
     left: 20px;
     top: 16px;
-    max-width: min(38%, 26rem);
+    max-width: min(28%, 26rem);
+    text-wrap: balance;
     text-shadow: 0 1px 6px rgb(4 16 22 / .6);
   }
   :host(.day) .head { text-shadow: 0 1px 6px rgb(255 255 255 / .7); }
@@ -269,15 +278,19 @@ sheet.replaceSync(`
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .near .head, .near .card, .near .turn { display: none; }
   .flies .label { visibility: hidden; }
-  @container (max-width: 720px) {
-    .scene { aspect-ratio: 1 / 1; }
+  @container (max-width: 800px) {
     .scene.in { aspect-ratio: auto; background: var(--paper); }
     .in .view { display: none; }
     .in .panel { position: static; }
+  }
+  @container (max-width: 720px) {
+    .scene { aspect-ratio: 1 / 1; min-height: 0; }
+    .scene.in { aspect-ratio: auto; }
     .in + ul { display: none; }
     .label:not(.gate, [aria-pressed="true"]) { display: none; }
     ul { display: block; }
-    .head { left: 14px; top: 12px; max-width: 80%; }
+    .head { left: 14px; right: 14px; top: 12px; max-width: none; text-wrap: wrap; }
+    .head p { font-size: .9rem; }
     h2 { font-size: 1.15rem; }
     .card { display: none; }
   }
@@ -1232,7 +1245,11 @@ export class MyCity extends HTMLElement {
         .sort(([a], [b]) => (a.state === 'quiet') - (b.state === 'quiet'))
         .map(([, b]) => b),
     ];
-    const placed = [this.heading.getBoundingClientRect(), this.sum.getBoundingClientRect()];
+    const placed = [this.heading, this.sum].map(n => {
+      const text = document.createRange();
+      text.selectNodeContents(n);
+      return text.getBoundingClientRect();
+    });
     if (!this.scene.classList.contains('near'))
       for (const b of words) {
         const hits = () => {
