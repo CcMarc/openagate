@@ -77,7 +77,7 @@ That is all. The network draws the picture anew, so nothing is left of the file 
 
 **A new one** goes the same way, and until it is let in the old one stays. The same when you lay a second one beside the first later.
 
-**The owner would rather see it first?** On [openagate.com/my-world](https://openagate.com/my-world), signed in with the key, **Wait for me** switches this off. Then a picture changes nothing until the owner presses **Look for it now** there, looks at it and presses **Show it**. **Look for it now** also helps when it should go faster, and **Take it away** works at once.
+**The owner would rather be asked first?** [openagate.com/my-world](https://openagate.com/my-world), signed in with the key, has a switch for that: **Ask me before a new picture is shown**. Then a picture changes nothing until the owner has looked at it there and said yes. **Check for a new one** makes it go faster, and **Take it away** works at once.
 
 What is behind the gate needs none of this. The network has no copy of your world, it only knows the way. Whoever goes through sees what stands there now.
 
