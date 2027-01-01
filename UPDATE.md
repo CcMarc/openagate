@@ -14,7 +14,7 @@ No. An old gate goes on working: the calls only get something added, and what is
 
 ## How to do it
 
-**1. Find what came from here.** Search the system for `CcMarc/openagate`. Each file of this repository has that in its first lines, together with the version in which it was last changed (`@version`). Usually it is `gate.js`, maybe also `city.js`, `gate.php`, `gate.mjs`, `door.php` or `door.mjs`. In a gate that somebody drew for this system, only the file that `Network`, `sign()` and `skyline()` come from is ours.
+**1. Find what came from here.** Search the system for `CcMarc/openagate`. Each file of this repository has that in its first lines, together with the version in which it was last changed (`@version`). Usually it is `gate.js`, maybe also `city.js`, `city-3d.js`, `gate.php`, `gate.mjs`, `door.php` or `door.mjs`. In a gate that somebody drew for this system, only the file that `Network`, `sign()` and `skyline()` come from is ours.
 
 **2. Find what the owner changed in them.** Compare each file with the one it once was:
 
@@ -43,6 +43,7 @@ To catch up, read [CHANGELOG.md](CHANGELOG.md) from that version up to the newes
 
 | To version | |
 |---|---|
+| 1.6.0 | Nothing at the gate. The starter city stands in three dimensions: copy [`city/city-3d.js`](city/city-3d.js) beside the new `city.js`. `city.json` stays as it is. Did the owner change the buildings in `#building()`? Then ask: build them anew in the new file, or keep the city flat with `look="flat"`. |
 | 1.5.0 | `gate.js`, the server part and the door are new. Has the world a dark and a light mode? Then it can show a second picture, see [PICTURE.md](PICTURE.md). A server part of your own changes `picture_light` the same way as `picture`, and a door of your own leaves `/.well-known/openagate-light.jpg` open. |
 | 1.4.0 | `gate.js`, the server part and the door are new, and there is nothing to decide. They say their version to the network now. |
 | 1.3.0 | Only `gate.js` is new, and there is nothing to decide. |

@@ -8,8 +8,8 @@
     { "id": "tests", "name": "Test hall", "line": "Runs all checks, day and night", "kind": "works", "size": 4, "state": "working", "news": "212 of 240 checks done" },
     { "id": "memory", "name": "Memory", "line": "What was learned, sorted and dated", "kind": "store", "size": 3, "state": "working", "news": "Four new entries today" },
     { "id": "builds", "name": "Builds", "line": "Finished versions, ready to go out", "kind": "store", "size": 2, "state": "quiet", "needs": ["tests"], "news": "Version 1.8 since yesterday" },
-    { "id": "home", "name": "You", "line": "Where the wishes come from and the decisions are made", "kind": "people", "size": 2, "state": "quiet", "news": "One question waits here" },
-    { "id": "mail", "name": "Mail", "line": "Letters in and out", "kind": "outside", "size": 2, "state": "working", "news": "Six letters this morning" }
+    { "id": "mail", "name": "Mail", "line": "Letters in and out", "kind": "outside", "size": 2, "state": "working", "news": "Six letters this morning" },
+    { "id": "home", "name": "You", "line": "Where the wishes come from and the decisions are made", "kind": "people", "size": 2, "state": "quiet", "news": "One question waits here" }
   ],
   "moves": [
     { "from": "lead", "to": "coder", "line": "Step three, the search field" },

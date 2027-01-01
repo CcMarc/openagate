@@ -38,6 +38,22 @@ Leave `'unsafe-inline'` out if you can. If your pages need inline styles, allow 
 
 **8. Say that it is a demo.** One small line on every page: this is a copy with an invented day in it.
 
+**9. Give it a way out.** Your world opens in a tab of its own, and a visitor wants to get back. One clear button in a corner is enough:
+
+```html
+<a id="exit" href="https://openagate.com">Exit</a>
+```
+
+```js
+// Closes the tab. Where the browser does not allow that, the link leads to the network.
+document.getElementById('exit').addEventListener('click', e => {
+  e.preventDefault();
+  const to = e.currentTarget.href;
+  window.close();
+  setTimeout(() => location.assign(to), 300);
+});
+```
+
 ## The check
 
 Let a script read every finished file, not only the pages one sees. It stops everything when it finds:

@@ -3,6 +3,18 @@
 File headers (`@version` / `@updated`) record the release that last modified
 each file, not the current release.
 
+## v1.6.0 (01-01-2027)
+
+The starter city stands in three dimensions.
+
+- Turn it with the mouse or a finger. At night its windows and lamps light
+  up, trucks carry what is on the road, and the gate opens when you go in.
+- Press a building: what cannot do without it goes dark, and lines along
+  the streets lead there.
+- `city.json` stays as it is. Copy `city-3d.js` beside the new `city.js`.
+  In an old browser the city is drawn flat, as before.
+- WORLD.md: how a world gets a way out for its visitors.
+
 ## v1.5.0 (12-31-2026)
 
 The picture behind a gate fits the light: a world can have a second one for light mode.

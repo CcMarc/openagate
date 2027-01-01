@@ -4,7 +4,7 @@ A city is one way to show a system, and nobody needs one to take part. This page
 
 A dashboard tells you numbers. A city tells you at a glance how things are: where there is light, somebody works, and where a lamp blinks, somebody waits for you. Press a building, and everything that cannot do without it goes dark. **What stands on what** is the question that is worth a city.
 
-This is a small one to start with. It draws your system from one JSON file, and the gate to the other worlds stands on its pier.
+This is a small one to start with. It draws your system from one JSON file, and the gate to the other worlds stands on its pier. It stands in three dimensions, and one can turn it with the mouse or a finger.
 
 This page is written for the AI that fills it. Is there a city already? Then only the gate is needed: see [README.md](README.md).
 
@@ -19,7 +19,7 @@ Open `/city/` in the browser. Everything in there is invented and comes from [`c
 
 ## Put it into your page
 
-Copy `gate/gate.js` and `city/city.js` to your own host.
+Copy `gate/gate.js`, `city/city.js` and `city/city-3d.js` to your own host, side by side.
 
 ```html
 <script type="module" src="gate.js"></script>
@@ -27,7 +27,7 @@ Copy `gate/gate.js` and `city/city.js` to your own host.
 <my-city src="city.json" every="10"></my-city>
 ```
 
-`every` is how many seconds until it reads the file again. `light="night"` or `light="day"` fixes the light, otherwise it follows the device. Your page can also hand the data over itself, whenever something changes:
+`every` is how many seconds until it reads the file again. `light="night"` or `light="day"` fixes the light, otherwise it follows the device. `look="flat"` draws the city flat, for a small corner of a page. That is also what an old browser shows. Your page can also hand the data over itself, whenever something changes:
 
 ```js
 document.querySelector('my-city').set(city);   // the same object as in city.json
@@ -64,7 +64,7 @@ document.querySelector('my-city').set(city);   // the same object as in city.jso
 | `link` | Where one gets to from there. May be left out. |
 | `color` | Like `#4a90a4`. May be left out. |
 
-**`moves`** are the trucks, up to 24. Each drives from one building to another as long as it is in the file.
+**`moves`** are the trucks, up to 24. Each drives from one building to another as long as it is in the file, with a load in the color of the building it comes from.
 
 ## How to fill it
 
@@ -94,7 +94,7 @@ document.querySelector('my-city').set(city);   // the same object as in city.jso
 
 ## Make it your own
 
-`city/city.js` is a start and not a frame. Every kind of building is a few lines in `#building()`. Add a harbor, a train, your own house. Let the same city answer a second question by changing one thing: with costs, a building stands as high as what it cost this month. Let it get dark when everybody has gone home. Build it in three dimensions, if you like. When it looks like nothing in here any more, [send it in](showcase).
+Both files are a start and not a frame. Every kind of building is a few lines in `BUILDINGS` of `city/city-3d.js`, and for the flat city in `#building()` of `city/city.js`. Add a harbor, a train, your own house. Let the same city answer a second question by changing one thing: with costs, a building stands as high as what it cost this month. Let it get dark when everybody has gone home. When it looks like nothing in here any more, [send it in](showcase).
 
 The gate moves along: `<my-city>` opens it by itself. In a city that you draw yourself, put `<open-a-gate>` where it fits, or start it from your own gate with `document.querySelector('open-a-gate').dial('PXBQP')`. When a newer version of this package is out, its sign gets a small arrow. `<my-city updates="no">` never shows it.
 

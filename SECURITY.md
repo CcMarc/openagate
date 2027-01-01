@@ -61,8 +61,8 @@ Please do not try things on other people's worlds. For testing there is
 - Keep your key on your server. It is never needed in a page.
 - Put the server part that uses it behind your own sign-in. Whoever reaches
   it visits in your name.
-- Keep `gate.js` and `city.js` on your own host. A script that is loaded
-  from somebody else's could read your page.
+- Keep the files from here on your own host. A script that is loaded from
+  somebody else's could read your page.
 - Show a copy of your system, never the live one. [WORLD.md](WORLD.md)
   says how.
 - Show names, lines and news as text, never as HTML, and let no AI take

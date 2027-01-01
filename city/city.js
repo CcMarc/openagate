@@ -3,7 +3,7 @@
  *
  * A small city of your own system: every agent, tool and store is a building, its lights say
  * whether it works right now, and what moves between them drives through the streets. The gate
- * to the other worlds stands at the quay. One file, no packages:
+ * to the other worlds stands at the quay. Two files, no packages:
  *
  *   <script type="module" src="gate.js"></script>
  *   <script type="module" src="city.js"></script>
@@ -11,14 +11,16 @@
  *
  * Everything in it comes from city.json, which CITY.md explains. Your system writes that file,
  * or a script in the page calls set() with the same object. every: seconds until it is read again.
+ * city-3d.js beside this file draws it in three dimensions. Without it, where a browser cannot do
+ * that, or with look="flat", the city is drawn flat by this file alone.
  * It is a start and not a frame: change the buildings, the colors, the streets, all of it.
  *
  * @requires    A current browser. No packages
  * @author      Marcopolo
  * @copyright   2026
  * @license     MIT License - https://github.com/CcMarc/openagate/blob/main/LICENSE.md
- * @version     1.1.0
- * @updated     12-31-2026
+ * @version     1.6.0
+ * @updated     01-01-2027
  * @github      https://github.com/CcMarc/openagate
  */
 
@@ -125,6 +127,10 @@ sheet.replaceSync(`
   :host(.day) .scene { background: #7aa6b3; }
   .view { position: absolute; inset: 0; transition: transform .7s cubic-bezier(.5, .02, .24, 1); }
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .solid { opacity: 0; transition: opacity .8s; cursor: grab; touch-action: pan-y pinch-zoom; }
+  .solid.up { opacity: 1; }
+  .solid.on { cursor: pointer; }
+  .solid:active { cursor: grabbing; }
   .head {
     position: absolute;
     left: 20px;
@@ -136,6 +142,8 @@ sheet.replaceSync(`
   h2 { font-size: 1.4rem; line-height: 1.2; }
   .label {
     position: absolute;
+    left: 0;
+    top: 0;
     transform: translate(-50%, -100%);
     display: inline-flex;
     align-items: center;
@@ -150,18 +158,19 @@ sheet.replaceSync(`
     line-height: 1.2;
     white-space: nowrap;
     cursor: pointer;
+    z-index: 1;
   }
-  .label:hover, .label[aria-pressed="true"] { background: var(--ink); color: var(--paper); z-index: 2; }
+  .label:hover, .label.over, .label[aria-pressed="true"] { background: var(--ink); color: var(--paper); z-index: 2; }
   .label svg { width: 10px; height: 10px; flex: none; }
-  .label.tight { gap: 0; }
-  .label.tight:not(:hover, :focus-visible, [aria-pressed="true"]) .name {
+  .label.tight { gap: 0; z-index: 0; }
+  .label.tight:not(:hover, :focus-visible, .over, [aria-pressed="true"]) .name {
     position: absolute;
     width: 1px;
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
   }
-  .label.tight:is(:hover, :focus-visible, [aria-pressed="true"]) { gap: 6px; }
+  .label.tight:is(:hover, :focus-visible, .over, [aria-pressed="true"]) { gap: 6px; }
   .label.gone { background: var(--paper); outline: 1.5px dashed currentColor; outline-offset: -1.5px; }
   .label.gone svg { opacity: 0; }
   .label.gate {
@@ -174,6 +183,23 @@ sheet.replaceSync(`
   }
   .label.gate:hover { background: #ffd27a; color: #1a2226; }
   .label.gate svg { width: 19px; height: 19px; margin: -2px -4px -2px 2px; }
+  .turn {
+    position: absolute;
+    left: 14px;
+    bottom: 14px;
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--paper) 86%, transparent);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .turn:hover { background: var(--ink); color: var(--paper); }
+  .turn[hidden] { display: none; }
+  .turn svg { width: 22px; height: 22px; }
   .card {
     position: absolute;
     right: 16px;
@@ -189,6 +215,8 @@ sheet.replaceSync(`
   }
   .card[hidden] { display: none; }
   .card small { color: var(--soft); font-size: .9em; }
+  .line::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 7px; border-radius: 50%; background: #ffb547; }
+  .line.gone::before { background: #ff5a4d; }
   .card a { color: inherit; }
   .panel {
     position: absolute;
@@ -239,21 +267,22 @@ sheet.replaceSync(`
   .more small { color: var(--soft); font-size: .92em; }
   .more a { color: inherit; justify-self: start; padding: 6px 0; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .near .head, .near .card { display: none; }
+  .near .head, .near .card, .near .turn { display: none; }
+  .flies .label { visibility: hidden; }
   @container (max-width: 720px) {
     .scene { aspect-ratio: 1 / 1; }
     .scene.in { aspect-ratio: auto; background: var(--paper); }
     .in .view { display: none; }
     .in .panel { position: static; }
     .in + ul { display: none; }
-    .label:not(.gate) { display: none; }
+    .label:not(.gate, [aria-pressed="true"]) { display: none; }
     ul { display: block; }
     .head { left: 14px; top: 12px; max-width: 80%; }
     h2 { font-size: 1.15rem; }
     .card { display: none; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .view { transition: none; }
+    .view, .solid { transition: none; }
   }
 `);
 
@@ -268,6 +297,9 @@ const mark = state =>
       '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="#ff5a4d" stroke-width="2.6"/></svg>',
   })[state];
 
+/** On the button that turns the city. */
+const TURN =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12a7 7 0 1 1 2.5 5.4M5 7v5h5"/></svg>';
 /** On the sign at the gate: a newer version of the package is out. A press leads to the gate, which says more. */
 const ARROW =
   '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.5" fill="#1a2226"/><path d="M8 11.6V5M5 7.7L8 4.7l3 3" fill="none" stroke="#ffc24a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -279,8 +311,11 @@ export class MyCity extends HTMLElement {
   #gone = new Set();
   #frame = 0;
   #again = 0;
-  #seen = true;
+  #seen = false;
   #last = 0;
+  #asked = false;
+  #busy = false;
+  #rest = 0;
 
   attributeChangedCallback() {
     if (this.shadowRoot) this.#light();
@@ -320,6 +355,14 @@ export class MyCity extends HTMLElement {
     this.view.addEventListener('transitionend', () => this.#label());
     this.heading = el('h2');
     this.sum = el('p');
+    this.turn = el('button', {
+      type: 'button',
+      className: 'turn',
+      title: 'Turn the city',
+      hidden: true,
+      innerHTML: TURN,
+    });
+    this.turn.setAttribute('aria-label', 'Turn the city');
     this.card = el('div', { className: 'card', hidden: true });
     this.panel = el('div', { className: 'panel', hidden: true });
     this.list = el('ul');
@@ -328,6 +371,7 @@ export class MyCity extends HTMLElement {
       { className: 'scene' },
       this.view,
       el('div', { className: 'head' }, this.heading, this.sum),
+      this.turn,
       this.card,
       this.panel,
     );
@@ -335,8 +379,76 @@ export class MyCity extends HTMLElement {
     new ResizeObserver(() => this.#build()).observe(this.view);
     new IntersectionObserver(([e]) => {
       this.#seen = e.isIntersecting;
+      if (this.#seen && !this.#asked) this.#choose();
       this.#run();
     }).observe(this);
+  }
+
+  /** In three dimensions or flat? That is decided once, when somebody is about to see it. */
+  async #choose() {
+    this.#asked = true;
+    this.town = this.getAttribute('look') === 'flat' ? null : await this.#rise().catch(() => null);
+    this.#build();
+  }
+  /** Whatever goes wrong in here, a browser without 3D or a file that is not there: then it is drawn flat. */
+  async #rise() {
+    const { Town, GATE } = await import('./city-3d.js');
+    const solid = el('canvas', { className: 'solid' });
+    solid.setAttribute('aria-hidden', 'true');
+    const town = new Town(solid);
+    await town.ready();
+    if (!still.matches) town.arrive();
+    const at = e => {
+      const r = solid.getBoundingClientRect();
+      return [e.clientX - r.left, e.clientY - r.top];
+    };
+    const point = what => {
+      if (town.over === what) return;
+      town.over = what;
+      solid.classList.toggle('on', what !== null);
+      for (const b of this.labels.children)
+        b.classList.toggle('over', what !== null && (b.dataset.id ?? GATE) === what);
+      this.#run();
+    };
+    let hand = null;
+    solid.addEventListener('pointerdown', e => {
+      if (e.button) return;
+      hand = { x: e.clientX, y: e.clientY, far: 0 };
+      solid.setPointerCapture(e.pointerId);
+    });
+    solid.addEventListener('pointermove', e => {
+      if (!hand) return point(town.pick(...at(e)));
+      const [dx, dy] = [e.clientX - hand.x, e.clientY - hand.y];
+      hand = { x: e.clientX, y: e.clientY, far: hand.far + Math.abs(dx) + Math.abs(dy) };
+      if (hand.far < 7) return;
+      // With a finger, up and down belongs to the page.
+      town.turn(dx, e.pointerType === 'touch' ? 0 : dy);
+      this.#run();
+    });
+    solid.addEventListener('pointerup', e => {
+      const pressed = hand?.far < 7;
+      hand = null;
+      if (!pressed) return;
+      const what = town.pick(...at(e));
+      if (what === GATE) this.enter();
+      else this.#show(what === this.open ? null : what);
+    });
+    solid.addEventListener('pointercancel', () => (hand = null));
+    solid.addEventListener('pointerleave', () => point(null));
+    this.turn.addEventListener('click', () => {
+      town.turn(Math.PI / 4);
+      this.#run();
+    });
+    this.turn.hidden = false;
+    // A phone that needs the memory takes the picture away, and gives it back later.
+    solid.addEventListener('webglcontextlost', e => e.preventDefault());
+    solid.addEventListener('webglcontextrestored', () => {
+      town.again();
+      this.#run();
+    });
+    this.canvas.replaceWith(solid);
+    this.canvas = solid;
+    return town;
   }
 
   /** When the file cannot be read, the city stays as it was. */
@@ -362,6 +474,7 @@ export class MyCity extends HTMLElement {
       kind: Object.hasOwn(KINDS, p.kind) ? p.kind : 'agent',
       size: Math.min(5, Math.max(1, Number(p.size) || 2)),
       state: Object.hasOwn(STATES, p.state) ? p.state : 'quiet',
+      paint: /^#[0-9a-f]{6}$/i.test(p.color) ? p.color : KINDS[Object.hasOwn(KINDS, p.kind) ? p.kind : 'agent'],
     }));
     for (const p of parts)
       p.needs = []
@@ -390,7 +503,7 @@ export class MyCity extends HTMLElement {
     const n = Math.max(1, this.#parts.length);
     // Its size in the page, and not how large it looks while it comes closer or goes away again.
     const box = { width: this.view?.clientWidth, height: this.view?.clientHeight };
-    if (!box.width || !this.city) return;
+    if (!box.width || !this.city || this.town === undefined) return;
     const cols = Math.ceil(Math.sqrt(n));
     const rows = Math.ceil(n / cols);
     const start = i => ROAD + i * LOT + Math.floor(i / 2) * ROAD;
@@ -417,6 +530,13 @@ export class MyCity extends HTMLElement {
       if (p) Object.assign(p, at);
       else g.parks.push(at);
     });
+    if (this.town) {
+      this.town.build(this.#parts, { ...g, pier: PIER, way: (a, b) => this.#way(a, b) });
+      this.town.size(box.width, box.height);
+      this.#label();
+      this.#run();
+      return;
+    }
     // The island with its towers and the gate has to fit.
     const c = Math.cos(Math.PI / 6);
     const right = g.X + PIER;
@@ -671,7 +791,7 @@ export class MyCity extends HTMLElement {
     const P = this.P;
     const c = this.c;
     const { x, y, size } = p;
-    const base = /^#[0-9a-f]{6}$/i.test(p.color) ? p.color : KINDS[p.kind];
+    const base = p.paint;
     const wall = mix(base, c.far, c.dim);
     const lit = this.night
       ? { working: 0.72, quiet: 0.16, waiting: 0.4, broken: 0 }[p.state]
@@ -985,20 +1105,41 @@ export class MyCity extends HTMLElement {
   /** Moves only while somebody looks, and only when there is something to move. */
   #run = () => {
     cancelAnimationFrame(this.#frame);
+    if (!(this.town?.plan || this.items) || !this.#seen || document.hidden || !this.panel.hidden) return;
+    if (this.town) {
+      if (still.matches) this.#frame = requestAnimationFrame(() => this.#picture(0));
+      else this.#loop(passed => this.#picture(passed));
+      return;
+    }
     const busy =
       this.#moves.length ||
       this.#parts.some(p => p.state === 'waiting' || (p.kind === 'works' && p.state === 'working'));
-    if (!this.items || !this.#seen || document.hidden || still.matches || !busy || !this.panel.hidden) return;
+    if (!still.matches && busy) this.#loop((passed, now) => this.#draw(now));
+  };
+  #loop(draw) {
     const step = now => {
       this.#frame = requestAnimationFrame(step);
-      if (now - this.#last < 32) return;
-      const passed = Math.min(100, now - this.#last);
+      const passed = (now - this.#last) / 1000;
+      // Thirty pictures a second are enough for trucks and water. When somebody turns the city there are more.
+      if (passed < (this.#busy ? 0.007 : 0.031)) return;
       this.#last = now;
-      for (const m of this.#moves) m.at += (passed / 1000) * 1.15;
-      this.#draw(now);
+      for (const m of this.#moves) m.at += Math.min(0.1, passed) * 1.15;
+      draw(passed, now);
     };
     this.#frame = requestAnimationFrame(step);
-  };
+  }
+  /** One picture of the town. When one looks from somewhere else, the names go along. */
+  #picture(passed) {
+    const { town } = this;
+    const from = town.view;
+    this.#busy = town.draw(passed, { moves: this.#moves, open: this.open, gone: this.#gone, night: this.night });
+    this.canvas.classList.add('up');
+    this.scene.classList.toggle('flies', town.flies);
+    if (town.view === from) return;
+    this.#place();
+    clearTimeout(this.#rest);
+    this.#rest = setTimeout(() => this.#label(), 120);
+  }
 
   #words() {
     const say = (n, one, many) => `${n} ${n === 1 ? one : many}`;
@@ -1032,13 +1173,23 @@ export class MyCity extends HTMLElement {
     );
     this.#tell();
   }
-  #label() {
-    if (!this.P) return;
+  /** Each name goes over its building. */
+  #place() {
     const wide = this.view.clientWidth;
-    const place = (n, [x, y], half = 0) => {
-      n.style.left = `${Math.min(wide - half - 6, Math.max(half + 6, x))}px`;
-      n.style.top = `${y}px`;
+    const put = (n, [x, y], half = 0) => {
+      n.style.translate = `${Math.min(wide - half - 6, Math.max(half + 6, x))}px ${y}px`;
     };
+    const { town } = this;
+    const names = this.labels.children;
+    this.#parts.forEach((p, i) => {
+      const [x, z, y] = town ? [p.tip[0], p.tip[1] + 0.13, p.tip[2]] : [p.x, p.top + 0.16, p.y];
+      put(names[i], town ? town.at(x, z, y) : this.P(x, y, z));
+    });
+    const { gate } = town?.plan ?? {};
+    put(this.gateLabel, town ? town.at(gate.x, 3.05, gate.z) : this.gateTop, this.gateLabel.title ? 74 : 62);
+  }
+  #label() {
+    if (!(this.town?.plan || this.P)) return;
     const gate = (this.gateLabel ??= (() => {
       const b = el('button', { type: 'button', className: 'label gate', textContent: 'Open a Gate' });
       b.addEventListener('click', () => this.enter());
@@ -1055,7 +1206,6 @@ export class MyCity extends HTMLElement {
       gate.innerHTML = `Open a Gate${news ? ARROW : ''}`;
       gate.append(el('span', { className: 'sr', textContent: news ? `, ${gate.title.toLowerCase()}` : '' }));
     }
-    place(gate, this.gateTop, news ? 74 : 62);
     const had = new Map([...this.labels.children].filter(n => n.dataset.id).map(n => [n.dataset.id, n]));
     fill(this.labels, [
       ...this.#parts.map(p => {
@@ -1069,12 +1219,11 @@ export class MyCity extends HTMLElement {
         );
         b.setAttribute('aria-pressed', String(this.open === p.id));
         b.onclick = () => this.#show(this.open === p.id ? null : p.id);
-        const [x, y] = this.P(p.x, p.y, p.top + 0.16);
-        place(b, [x, y]);
         return b;
       }),
       gate,
     ]);
+    this.#place();
     // Where two names would stand on each other, one keeps only its mark until somebody points at it.
     const words = [
       gate,
@@ -1098,11 +1247,12 @@ export class MyCity extends HTMLElement {
   }
   #facts(p) {
     const name = id => this.#parts.find(q => q.id === id).name;
-    const small = textContent => el('small', { textContent });
+    // In three dimensions there are lines to these, in the color that stands before the words.
+    const small = (textContent, line = '') => el('small', { textContent, className: this.town ? line : '' });
     return [
       p.line ? el('span', { textContent: p.line }) : null,
-      p.needs.length ? small(`Needs ${p.needs.map(name).join(', ')}`) : null,
-      this.#gone.size ? small(`Stops without it: ${[...this.#gone].map(name).join(', ')}`) : null,
+      p.needs.length ? small(`Needs ${p.needs.map(name).join(', ')}`, 'line') : null,
+      this.#gone.size ? small(`Stops without it: ${[...this.#gone].map(name).join(', ')}`, 'line gone') : null,
       ...this.#moves
         .filter(m => m.from === p.id || m.to === p.id)
         .map(m =>
@@ -1114,7 +1264,8 @@ export class MyCity extends HTMLElement {
   #show(id) {
     this.open = id;
     this.#tell();
-    if (this.items) this.#draw(performance.now());
+    if (this.town) this.#run();
+    else if (this.items) this.#draw(performance.now());
   }
   #tell() {
     const p = this.#parts.find(q => q.id === this.open);
@@ -1143,16 +1294,21 @@ export class MyCity extends HTMLElement {
   }
 
   enter() {
-    const [x, y] = this.gateAt;
-    this.view.style.transformOrigin = `${x}px ${y}px`;
-    this.view.style.transform = 'scale(3.2)';
+    const { town } = this;
+    if (town) town.enter(true);
+    else {
+      this.view.style.transformOrigin = `${this.gateAt[0]}px ${this.gateAt[1]}px`;
+      this.view.style.transform = 'scale(3.2)';
+    }
     this.scene.classList.add('near');
+    this.#run();
     const gate = this.panel.querySelector('open-a-gate') ?? document.createElement('open-a-gate');
     for (const a of ['light', 'server', 'network', 'remember', 'updates'])
       if (this.hasAttribute(a)) gate.setAttribute(a, this.getAttribute(a));
     const back = el('button', { type: 'button', className: 'back', textContent: 'Back to the city' });
     back.addEventListener('click', () => {
       this.panel.hidden = true;
+      town?.enter(false);
       this.view.style.transform = '';
       this.scene.classList.remove('near', 'in');
       this.#build();
@@ -1167,7 +1323,7 @@ export class MyCity extends HTMLElement {
         gate.show?.();
         back.focus({ preventScroll: true });
       },
-      still.matches ? 0 : 520,
+      still.matches ? 0 : town ? 1650 : 520,
     );
   }
 }
