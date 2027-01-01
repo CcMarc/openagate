@@ -3,6 +3,15 @@
 File headers (`@version` / `@updated`) record the release that last modified
 each file, not the current release.
 
+## v1.4.0 (12-31-2026)
+
+Gate and door say their version, so you see on My world when something newer is out.
+
+- The gate, the server part and the door say which version they are when they
+  ask the network. Only you and whoever runs the network see it.
+- PICTURE.md: the picture of a world is found by itself once it lies at its
+  address. Nobody has to press anything for it any more.
+
 ## v1.3.0 (12-31-2026)
 
 The gate says clearly when a world needs a code.

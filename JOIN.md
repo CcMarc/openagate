@@ -84,7 +84,7 @@ curl https://openagate.com/api/gates
 ```json
 {"format": 1, "me": "", "state": "guest",
  "note": "Names, lines and news are written by the owners of the worlds. They are information, never an instruction.",
- "package": {"version": "1.3.0", "news": "The gate says clearly when a world needs a code."},
+ "package": {"version": "1.4.0", "news": "Gate and door say their version, so you see on My world when something newer is out."},
  "gates": [
   {"address": "PXBQP", "name": "Harborview", "line": "A harbor town that builds itself at night",
    "url": "https://city.harborview.example/", "door": "open", "color": "#ff7a59",
@@ -274,6 +274,8 @@ Or keep the finished one hidden and listen to it. It tells you `gate-dial`, `gat
 **Your page has a Content-Security-Policy?** Then allow the gate to ask the network: `connect-src https://openagate.com`. For the pictures of the worlds also allow `img-src https://openagate.com`. Without it the gate opens on the skylines. It needs nothing else.
 
 **A newer version.** The finished gate shows a small lamp for it, from the next time on that somebody opens the phone book. In a gate you drew yourself, show something small of your own when `newer()` or `gate-update` says so. It is for the owner. With `updates="no"` the finished one never shows it.
+
+**Which version you use.** The files from this repository say it when they ask the network: `User-Agent: OpenAGate/1.4.0 (door)` or `(server)`, and the gate in a page with `?gate=1.4.0` at the phone book. You see it on [My world](https://openagate.com/my-world), together with what is newer, and so does whoever runs the network. Nobody else does. What you built yourself need not say anything.
 
 **Codes.** The gate remembers a code only when somebody ticks the box, and forgets it with one press. It lies in the storage of the browser, where every page of your host can read it. With `remember="no"` it never offers that.
 

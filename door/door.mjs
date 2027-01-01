@@ -17,7 +17,7 @@
  * @author      Marcopolo
  * @copyright   2026
  * @license     MIT License - https://github.com/CcMarc/openagate/blob/main/LICENSE.md
- * @version     1.1.0
+ * @version     1.4.0
  * @updated     12-31-2026
  * @github      https://github.com/CcMarc/openagate
  */
@@ -28,6 +28,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { pipeline } from 'node:stream/promises';
 
+const VERSION = '1.4.0';
 const network = process.env.OPENAGATE_NETWORK ?? 'https://openagate.com';
 const key = process.env.OPENAGATE_KEY ?? '';
 const proof = process.env.OPENAGATE_PROOF ?? '';
@@ -76,7 +77,7 @@ const home = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/;
 async function check(pass) {
   try {
     const r = await fetch(`${network}/api/passes/${pass}`, {
-      headers: { Authorization: `Bearer ${key}` },
+      headers: { Authorization: `Bearer ${key}`, 'User-Agent': `OpenAGate/${VERSION} (door)` },
       signal: AbortSignal.timeout(10_000),
     });
     return r.status === 200 ? await r.json() : { good: false };

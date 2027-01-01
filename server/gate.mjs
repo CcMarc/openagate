@@ -17,7 +17,7 @@
  * @author      Marcopolo
  * @copyright   2026
  * @license     MIT License - https://github.com/CcMarc/openagate/blob/main/LICENSE.md
- * @version     1.1.0
+ * @version     1.4.0
  * @updated     12-31-2026
  * @github      https://github.com/CcMarc/openagate
  */
@@ -25,6 +25,7 @@ import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
+const VERSION = '1.4.0';
 const network = process.env.OPENAGATE_NETWORK ?? 'https://openagate.com';
 const key = process.env.OPENAGATE_KEY ?? '';
 const port = Number(process.env.PORT ?? 8080);
@@ -35,7 +36,11 @@ async function call(method, at, body) {
   try {
     const r = await fetch(network + at, {
       method,
-      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+      headers: {
+        Authorization: `Bearer ${key}`,
+        'Content-Type': 'application/json',
+        'User-Agent': `OpenAGate/${VERSION} (server)`,
+      },
       body: body && JSON.stringify(body),
       signal: AbortSignal.timeout(10_000),
     });

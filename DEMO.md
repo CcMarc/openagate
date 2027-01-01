@@ -53,7 +53,7 @@ Then let a browser press every button of every page once, and look for words lik
 
 **12. Put it on the web.** On a host of its own, never below the address of the real system. Anybody may come: any host that serves files will do. Only some people: put [`door/`](door) in front of the folder. Make the picture that is seen behind your gate from it, [PICTURE.md](PICTURE.md) says how. What lies in `.well-known` of the finished folder, the proof and this picture, stays there when the next walk renews the demo. Then register it, see [JOIN.md](JOIN.md). The way out is there already: with `gate` in the plan the tab has a gate of its own, so whoever came in through one goes on through one.
 
-**13. Let it make itself.** Where your tests run, every version makes its demo, and only when the check finds nothing it goes to the host. A new day is not needed for that. Visitors see the new one at once, because the network has no copy of it. For the picture behind your gate choose **Come by themselves** on [My world](https://openagate.com/my-world), then a new one is taken over too. *It is right when* you have shipped twice and did not think of the demo.
+**13. Let it make itself.** Where your tests run, every version makes its demo, and only when the check finds nothing it goes to the host. A new day is not needed for that. Visitors see the new one at once, because the network has no copy of it. A new picture for behind your gate is found by itself too, see [PICTURE.md](PICTURE.md). *It is right when* you have shipped twice and did not think of the demo.
 
 ## The plan
 

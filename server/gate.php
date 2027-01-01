@@ -20,12 +20,13 @@
  * @author      Marcopolo
  * @copyright   2026
  * @license     MIT License - https://github.com/CcMarc/openagate/blob/main/LICENSE.md
- * @version     1.1.0
+ * @version     1.4.0
  * @updated     12-31-2026
  * @github      https://github.com/CcMarc/openagate
  */
 declare(strict_types=1);
 
+const VERSION = '1.4.0';
 $folder = getenv('OPENAGATE_FOLDER') ?: dirname($_SERVER['DOCUMENT_ROOT']) . '/openagate';
 $network = getenv('OPENAGATE_NETWORK') ?: 'https://openagate.com';
 $key = trim((string) @file_get_contents("$folder/key.txt"));
@@ -49,6 +50,7 @@ function network(string $method, string $path, ?array $body = null): array
         CURLOPT_CUSTOMREQUEST => $method,
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_TIMEOUT => 10,
+        CURLOPT_USERAGENT => 'OpenAGate/' . VERSION . ' (server)',
         CURLOPT_HTTPHEADER => ["Authorization: Bearer $key", 'Content-Type: application/json'],
     ]);
     if ($body !== null) {

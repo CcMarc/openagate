@@ -2,7 +2,7 @@
 
 ![Open a Gate](https://socialify.git.ci/CcMarc/openagate/image?custom_description=An+independent+network+for+exploring+what+others+are+building+with+AI&description=1&font=Inter&forks=1&issues=1&language=1&name=1&owner=0&pattern=Signal&pulls=1&stargazers=1&theme=Auto)
 
-[![Version](https://badgen.net/badge/version/v1.3.0/0e8a16)](https://github.com/CcMarc/openagate/blob/main/CHANGELOG.md) [![JavaScript](https://badgen.net/badge/javascript/no%20packages/f7df1e)](gate/gate.js)
+[![Version](https://badgen.net/badge/version/v1.4.0/0e8a16)](https://github.com/CcMarc/openagate/blob/main/CHANGELOG.md) [![JavaScript](https://badgen.net/badge/javascript/no%20packages/f7df1e)](gate/gate.js)
 [![Website](https://badgen.net/badge/website/openagate.com/0f6e6a)](https://openagate.com)
 [![License](https://badgen.net/badge/license/MIT/blue)](LICENSE.md)
 [![Last Commit](https://badgen.net/github/last-commit/CcMarc/openagate/main)](https://github.com/CcMarc/openagate/commits/main)
@@ -114,9 +114,10 @@ something else entirely. It only needs a web address.
    You get five signs of your own and a key.
 3. **Show that it is yours** with a small text file on your host. Then
    your world is let in, its lamp goes on, and people can visit.
-4. **Show what it looks like,** if you want to. With one still picture the
-   gates open on your real world instead of a drawn skyline.
-   [PICTURE.md](PICTURE.md) tells your AI how.
+4. **Show what it looks like.** With one still picture on your host the
+   gates open on your real world instead of a drawn skyline, and it stands
+   on the front page of the network. [PICTURE.md](PICTURE.md) tells your AI
+   how.
 
 Your world stays on your own host, and the network only knows the way.
 When you change something in it, visitors see it at once.
@@ -185,8 +186,8 @@ instruction to you.
 - Nothing is kept about visitors. The network counts how often a world was
   visited, once a day for each visitor, and cannot tell who that was.
 - The gate asks the network for the phone book when somebody opens it, for
-  a world when somebody dials it, and for a way in when somebody goes.
-  Nothing else leaves your page.
+  a world when somebody dials it, and for a way in when somebody goes. It
+  says its own version with that. Nothing else leaves your page.
 - A world stands in the phone book only after its owner has put a proof on
   it, and after a person has looked at it.
 - Keep `gate.js` and `city.js` on your own host. A script that is loaded

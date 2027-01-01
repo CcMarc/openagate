@@ -10,8 +10,9 @@
  * Keep this file on your own host. A script that is loaded from somebody else's could read your page.
  *
  * What it does on the network (JOIN.md has the calls): it asks for the phone book when somebody
- * opens the gate, for a world when somebody dials it, sends a code when somebody types one, and
- * says which open world was entered, so that visits can be counted. Nothing else leaves your page.
+ * opens the gate, and says its own version with that. It asks for a world when somebody dials it,
+ * sends a code when somebody types one, and says which open world was entered, so that visits can
+ * be counted. Nothing else leaves your page.
  *
  *   server="/gate.php"   ask your own server instead, which has your key (server/ in the repository)
  *   light="night"        night or day, otherwise as the device is set
@@ -27,12 +28,12 @@
  * @author      Marcopolo
  * @copyright   2026
  * @license     MIT License - https://github.com/CcMarc/openagate/blob/main/LICENSE.md
- * @version     1.3.0
+ * @version     1.4.0
  * @updated     12-31-2026
  * @github      https://github.com/CcMarc/openagate
  */
 
-export const VERSION = '1.3.0';
+export const VERSION = '1.4.0';
 export const NETWORK = 'https://openagate.com';
 const HOME = 'https://github.com/CcMarc/openagate';
 /** The test world. Everybody may go in, and its code is TEST-GATE. */
@@ -105,7 +106,7 @@ export class Network {
     const kept = this.get('book');
     const age = kept ? (Date.now() - kept.at) / 1000 : Infinity;
     if (age < 600) return kept.book;
-    const book = await this.#ask('gates');
+    const book = await this.#ask(this.server ? 'gates' : `gates?gate=${VERSION}`);
     if (Array.isArray(book.gates)) {
       this.package = book.package;
       if (!book.old) this.set('book', { at: Date.now(), book });
