@@ -27,14 +27,16 @@
  * @author      Marcopolo
  * @copyright   2026
  * @license     MIT License - https://github.com/CcMarc/openagate/blob/main/LICENSE.md
- * @version     1.1.0
+ * @version     1.3.0
  * @updated     12-31-2026
  * @github      https://github.com/CcMarc/openagate
  */
 
-export const VERSION = '1.1.0';
+export const VERSION = '1.3.0';
 export const NETWORK = 'https://openagate.com';
 const HOME = 'https://github.com/CcMarc/openagate';
+/** The test world. Everybody may go in, and its code is TEST-GATE. */
+const TEST = '0000H';
 
 // The signs are the same everywhere. An address is five of them, each is a letter and a flag.
 
@@ -313,6 +315,17 @@ const PICTURE = `
     <div class="leaf left">${LEAF}</div>
     <div class="leaf right">${LEAF}</div>
     <div class="slit"></div>
+    <div class="lock">
+      <i></i><i></i>
+      <div class="tag">
+        <svg viewBox="0 0 48 56">
+          <path class="shackle" d="M13 26V17a11 11 0 0 1 22 0v9"/>
+          <path class="case" d="M5 25H43V53H5Z"/>
+          <path class="hole" d="M24 33a4.2 4.2 0 0 1 2.3 7.7L27.8 47h-7.6l1.5-6.3A4.2 4.2 0 0 1 24 33Z"/>
+        </svg>
+        <b></b>
+      </div>
+    </div>
   </div>
   <svg class="frame" viewBox="0 0 560 470">
     ${tower('left', 14)}
@@ -407,6 +420,58 @@ sheet.replaceSync(`
   }
   .fits .slit { opacity: .9; }
   .open .slit { opacity: 0; }
+  .lock { position: absolute; inset: 0; visibility: hidden; transition: visibility 0s .35s; }
+  .lock i {
+    position: absolute;
+    top: 45%;
+    width: 50.4%;
+    height: 10%;
+    background: linear-gradient(
+      color-mix(in srgb, var(--stone) 62%, #dfeef2) 0 12%,
+      var(--stone) 12% 76%,
+      color-mix(in srgb, var(--stone) 76%, #06151d) 76%
+    );
+    transition: translate .32s cubic-bezier(.5, .02, .24, 1);
+  }
+  .lock i:first-child { left: 0; translate: -101%; }
+  .lock i + i { right: 0; translate: 101%; }
+  .tag {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    scale: .72;
+    opacity: 0;
+    display: grid;
+    justify-items: center;
+    gap: clamp(4px, 2cqi, 9px);
+    width: max-content;
+    padding: clamp(7px, 3cqi, 14px) clamp(9px, 4cqi, 20px);
+    background: var(--board);
+    border: 1.5px solid color-mix(in srgb, var(--stone) 62%, #dfeef2);
+    border-radius: 3px;
+    color: #ecf3f0;
+    transition: opacity .16s, scale .2s;
+  }
+  .tag svg { height: clamp(24px, 12cqi, 56px); overflow: visible; color: var(--lamp); transition: color .15s; }
+  .tag b { display: none; font-size: clamp(14px, 5cqi, 20px); font-weight: 650; line-height: 1.1; }
+  .shackle {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 6;
+    transition: translate .2s cubic-bezier(.3, 1.6, .5, 1);
+  }
+  .case { fill: currentColor; }
+  .hole { fill: var(--board); }
+  .locked .lock { visibility: visible; transition: none; }
+  .locked .lock i { translate: none; }
+  .locked .tag {
+    opacity: 1;
+    scale: 1;
+    transition: opacity .16s .2s, scale .32s .2s cubic-bezier(.3, 1.5, .5, 1);
+  }
+  .unlocked .tag svg { color: #3fd38b; }
+  .unlocked .shackle { translate: 0 -7px; }
   .plate { fill: var(--plate); }
   .plank { stroke: color-mix(in srgb, var(--plate) 74%, #000); stroke-width: 1.2; }
   .brace { stroke: color-mix(in srgb, var(--plate) 74%, #000); stroke-width: 7; }
@@ -507,6 +572,7 @@ sheet.replaceSync(`
   .code { width: 9.5em; letter-spacing: .05em; text-transform: uppercase; }
   .find { width: 100%; }
   label { display: inline-flex; align-items: center; gap: 8px; }
+  label:has(.code) { flex-wrap: wrap; }
   input[type="checkbox"] { width: 20px; height: 20px; margin: 0; accent-color: #d89a1f; }
   ul { list-style: none; margin: 0; padding: 0; max-height: 340px; overflow: auto; }
   li + li { border-top: 1px solid color-mix(in srgb, var(--ink) 16%, var(--paper)); }
@@ -531,6 +597,9 @@ sheet.replaceSync(`
   .world:disabled { cursor: default; }
   .world:disabled :is(b, span) { color: color-mix(in srgb, var(--ink) 72%, var(--paper)); }
   .foot a { color: inherit; }
+  @container (min-width: 270px) {
+    .tag b { display: block; }
+  }
   @container (min-width: 760px) {
     .all.wide { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 28px; }
   }
@@ -699,7 +768,7 @@ export class OpenAGate extends HTMLElement {
     clearTimeout(this.#late);
     this.panel.hidden = true;
     this.all.classList.remove('wide');
-    this.gate.classList.remove('open', 'fits', 'wrong');
+    this.gate.classList.remove('open', 'fits', 'wrong', 'locked', 'unlocked');
     this.#lamps('');
     this.way.replaceChildren();
     this.world = null;
@@ -775,7 +844,7 @@ export class OpenAGate extends HTMLElement {
     this.way.replaceChildren();
     this.say.textContent = `Dialing ${address}`;
     this.#tell('gate-dial', { address });
-    this.gate.classList.remove('open', 'fits', 'wrong');
+    this.gate.classList.remove('open', 'fits', 'wrong', 'locked', 'unlocked');
     this.#lamps('');
     this.gate.scrollIntoView({ block: 'nearest', behavior: still.matches ? 'auto' : 'smooth' });
     // While the lamps go on, its picture is on the way already.
@@ -803,19 +872,26 @@ export class OpenAGate extends HTMLElement {
     else this.#open(world, world.url);
   }
 
+  /** The gate stays shut and says why: a bolt with a lock slides over it. The test world has no secret. */
   #askForCode(world) {
-    this.gate.classList.add('fits');
-    this.say.textContent = `${world.name} opens with a code from its owner.`;
+    const test = world.address === TEST;
     const may = this.getAttribute('remember') !== 'no';
     const codes = (may && this.network.get('codes')) || {};
     const known = codes[world.address];
+    this.#board('You need a code');
+    this.gate.classList.add(test ? 'fits' : 'locked');
+    this.say.textContent = test
+      ? `The code of ${world.name} is in the field. Press Open.`
+      : known
+        ? `${world.name} needs a code, and this browser remembers yours.`
+        : `You need a code. Only the owner of ${world.name} gives one out. Without it this gate stays closed.`;
     const field = el('input', {
       type: 'text',
       className: 'code',
       autocomplete: 'off',
       spellcheck: false,
-      placeholder: 'K7Q2-M9TD',
-      value: known ?? (world.address === '0000H' ? 'TEST-GATE' : ''),
+      placeholder: 'XXXX-XXXX',
+      value: known ?? (test ? 'TEST-GATE' : ''),
     });
     const keep = el('input', { type: 'checkbox' });
     const press = el('button', { type: 'submit', className: 'press', textContent: 'Open' });
@@ -824,7 +900,7 @@ export class OpenAGate extends HTMLElement {
     const form = el(
       'form',
       {},
-      el('label', {}, 'Code ', field),
+      el('label', {}, test ? 'Code ' : 'Your code ', field),
       press,
       !may ? null : known ? forget : el('label', {}, keep, 'Remember it in this browser. Not on a shared one'),
     );
@@ -836,13 +912,18 @@ export class OpenAGate extends HTMLElement {
     });
     form.addEventListener('submit', async ev => {
       ev.preventDefault();
+      if (!field.value.trim()) {
+        this.#deny(`Type the code first. ${test ? 'It is TEST-GATE.' : `You get it from the owner of ${world.name}.`}`);
+        field.focus();
+        return;
+      }
       const mine = this.#turn;
       press.disabled = true;
       const a = await this.network.pass(world.address, field.value);
       press.disabled = false;
       if (mine !== this.#turn) return;
       if (!a.go) {
-        this.say.textContent = a.error ?? 'That did not work.';
+        this.#deny(a.error ?? 'That did not work.');
         field.select();
         return;
       }
@@ -856,11 +937,28 @@ export class OpenAGate extends HTMLElement {
     field.focus();
   }
 
+  #board(words) {
+    this.gate.querySelector('.tag b').textContent = words;
+  }
+  #deny(why) {
+    this.say.textContent = why;
+    const shaken = { translate: [-50, -54, -46, -53, -47, -50].map(x => `${x}% -50%`) };
+    if (!still.matches) this.gate.querySelector('.tag').animate(shaken, 360);
+  }
+
   /** A world opens in a tab of its own, and that tab does not learn where it was opened. */
-  #open(world, go, until) {
+  async #open(world, go, until) {
     if (!this.network.leads(go)) {
       this.say.textContent = 'That is not a web address.';
       return;
+    }
+    if (this.gate.classList.contains('locked')) {
+      const mine = this.#turn;
+      this.#board('It fits');
+      this.gate.classList.add('unlocked');
+      await wait(460);
+      if (mine !== this.#turn) return;
+      this.gate.classList.remove('locked', 'unlocked');
     }
     this.gate.classList.add('fits', 'open');
     this.say.textContent = `The gate to ${world.name} is open.`;

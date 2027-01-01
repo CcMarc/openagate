@@ -3,6 +3,14 @@
 File headers (`@version` / `@updated`) record the release that last modified
 each file, not the current release.
 
+## v1.3.0 (12-31-2026)
+
+The gate says clearly when a world needs a code.
+
+- A lock slides over the closed gate, and the panel says who gives the code
+  out. With the right one the lock opens, then the gate.
+- Pressing Open without a code says what is missing.
+
 ## v1.2.0 (12-31-2026)
 
 A recipe and a program for showing a whole system, however large it is.
