@@ -35,7 +35,7 @@ No difference? Then it is simply replaced. Every difference belongs to the owner
 
 ## You built your own gate or door?
 
-Then nothing of ours is in it, nothing can be replaced, and no lamp goes on. So let it say which version it matches, each time it asks the network: `User-Agent: OpenAGate/1.4.0 (door, self-made)`, and the part of your server behind a gate of your own `(server, self-made)`. As soon as something newer is out, [My world](https://openagate.com/my-world) says so.
+Then nothing of ours is in it, nothing can be replaced, and no lamp goes on. So let it say which version it matches, each time it asks the network: `User-Agent: OpenAGate/1.5.0 (door, self-made)`, and the part of your server behind a gate of your own `(server, self-made)`. As soon as something newer is out, [My world](https://openagate.com/my-world) says so.
 
 To catch up, read [CHANGELOG.md](CHANGELOG.md) from that version up to the newest and the table below, take over what makes sense in your system, and raise the number. Your server can also notice it by itself: the phone book says the newest version as `package`, see [JOIN.md](JOIN.md#2-the-phone-book).
 
@@ -43,6 +43,7 @@ To catch up, read [CHANGELOG.md](CHANGELOG.md) from that version up to the newes
 
 | To version | |
 |---|---|
+| 1.5.0 | `gate.js`, the server part and the door are new. Has the world a dark and a light mode? Then it can show a second picture, see [PICTURE.md](PICTURE.md). A server part of your own changes `picture_light` the same way as `picture`, and a door of your own leaves `/.well-known/openagate-light.jpg` open. |
 | 1.4.0 | `gate.js`, the server part and the door are new, and there is nothing to decide. They say their version to the network now. |
 | 1.3.0 | Only `gate.js` is new, and there is nothing to decide. |
 | 1.2.0 | Nothing at the gate. It brings [DEMO.md](DEMO.md), for showing a large system. |

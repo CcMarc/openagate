@@ -11,13 +11,14 @@
  * Caddy, nginx or whatever serves your other sites.
  *
  * One of the files is for everybody: .well-known/openagate.jpg, the picture that one sees behind
- * your gate. PICTURE.md says how to make it. Without that file there is none.
+ * your gate, and openagate-light.jpg beside it, if there is one for light mode too. PICTURE.md
+ * says how to make them. Without these files there is none.
  *
  * @requires    Node 20.11+. No packages
  * @author      Marcopolo
  * @copyright   2026
  * @license     MIT License - https://github.com/CcMarc/openagate/blob/main/LICENSE.md
- * @version     1.4.0
+ * @version     1.5.0
  * @updated     12-31-2026
  * @github      https://github.com/CcMarc/openagate
  */
@@ -28,7 +29,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { pipeline } from 'node:stream/promises';
 
-const VERSION = '1.4.0';
+const VERSION = '1.5.0';
 const network = process.env.OPENAGATE_NETWORK ?? 'https://openagate.com';
 const key = process.env.OPENAGATE_KEY ?? '';
 const proof = process.env.OPENAGATE_PROOF ?? '';
@@ -102,8 +103,8 @@ async function answer(req, send) {
   // The network itself reads the proof, and it has no pass.
   if (at === '/.well-known/openagate.txt') return send(200, { 'Content-Type': types.txt }, proof);
 
-  // The one picture that everybody may see goes the same way as the files further down.
-  const inside = isInside(req.headers.cookie) || at === '/.well-known/openagate.jpg';
+  // The pictures that everybody may see go the same way as the files further down.
+  const inside = isInside(req.headers.cookie) || /^\/\.well-known\/openagate(-light)?\.jpg$/.test(at);
   const pass = url.searchParams.get('gate');
   if (pass !== null) {
     const headers = {};

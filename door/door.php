@@ -12,7 +12,8 @@
  *   openagate/world/      your finished pages
  *
  * One file of them is for everybody: world/.well-known/openagate.jpg, the picture that one sees
- * behind your gate. PICTURE.md says how to make it. Without that file there is none.
+ * behind your gate, and openagate-light.jpg beside it, if there is one for light mode too.
+ * PICTURE.md says how to make them. Without these files there is none.
  *
  * Send every request to this file. With Apache, .htaccess beside it:
  *
@@ -24,13 +25,13 @@
  * @author      Marcopolo
  * @copyright   2026
  * @license     MIT License - https://github.com/CcMarc/openagate/blob/main/LICENSE.md
- * @version     1.4.0
+ * @version     1.5.0
  * @updated     12-31-2026
  * @github      https://github.com/CcMarc/openagate
  */
 declare(strict_types=1);
 
-const VERSION = '1.4.0';
+const VERSION = '1.5.0';
 $folder = getenv('OPENAGATE_FOLDER') ?: dirname($_SERVER['DOCUMENT_ROOT']) . '/openagate';
 $network = getenv('OPENAGATE_NETWORK') ?: 'https://openagate.com';
 $key = trim((string) @file_get_contents("$folder/key.txt"));
@@ -60,8 +61,8 @@ $visit = $_COOKIE['visit'] ?? null;
 [$until, $signature] = explode('.', is_string($visit) ? $visit : '', 2) + ['', ''];
 $inside = $key !== '' && ctype_digit($until) && (int) $until > time() && hash_equals($sign($until), $signature);
 
-// The one picture that everybody may see goes the same way as the files further down.
-$inside = $inside || $path === '/.well-known/openagate.jpg';
+// The pictures that everybody may see go the same way as the files further down.
+$inside = $inside || preg_match('~^/\.well-known/openagate(-light)?\.jpg$~D', $path) === 1;
 
 // Somebody arrives with a pass. A pass always looks like this, so nothing else is worth a call,
 // and a HEAD is nobody who arrives.

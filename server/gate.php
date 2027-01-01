@@ -20,13 +20,13 @@
  * @author      Marcopolo
  * @copyright   2026
  * @license     MIT License - https://github.com/CcMarc/openagate/blob/main/LICENSE.md
- * @version     1.4.0
+ * @version     1.5.0
  * @updated     12-31-2026
  * @github      https://github.com/CcMarc/openagate
  */
 declare(strict_types=1);
 
-const VERSION = '1.4.0';
+const VERSION = '1.5.0';
 $folder = getenv('OPENAGATE_FOLDER') ?: dirname($_SERVER['DOCUMENT_ROOT']) . '/openagate';
 $network = getenv('OPENAGATE_NETWORK') ?: 'https://openagate.com';
 $key = trim((string) @file_get_contents("$folder/key.txt"));
@@ -62,14 +62,14 @@ function network(string $method, string $path, ?array $body = null): array
 
 /**
  * The way into a private world comes with its pass, so its address is not for the page. And its
- * picture comes by way of this file, so that the browser talks to nobody else.
+ * pictures come by way of this file, so that the browser talks to nobody else.
  */
 function forPage(array $world): array
 {
     global $network;
-    if (isset($world['picture'])) {
-        $name = str_replace("$network/pictures/", '', (string) $world['picture']);
-        $world['picture'] = preg_match(PICTURE, $name) ? "?picture=$name" : '';
+    foreach (array_intersect(['picture', 'picture_light'], array_keys($world)) as $which) {
+        $name = str_replace("$network/pictures/", '', (string) $world[$which]);
+        $world[$which] = preg_match(PICTURE, $name) ? "?picture=$name" : '';
     }
     return ($world['door'] ?? '') === 'open' ? $world : array_diff_key($world, ['url' => 1]);
 }

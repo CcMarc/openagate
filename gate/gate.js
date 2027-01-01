@@ -28,12 +28,12 @@
  * @author      Marcopolo
  * @copyright   2026
  * @license     MIT License - https://github.com/CcMarc/openagate/blob/main/LICENSE.md
- * @version     1.4.0
+ * @version     1.5.0
  * @updated     12-31-2026
  * @github      https://github.com/CcMarc/openagate
  */
 
-export const VERSION = '1.4.0';
+export const VERSION = '1.5.0';
 export const NETWORK = 'https://openagate.com';
 const HOME = 'https://github.com/CcMarc/openagate';
 /** The test world. Everybody may go in, and its code is TEST-GATE. */
@@ -132,12 +132,14 @@ export class Network {
 
   /**
    * Where the picture behind the gate of a world is, or '' when it shows none: then there is its skyline.
-   * It comes from the network, or from your own server when you have one, and from nowhere else.
+   * Some worlds have a second one for light pages, and day says that yours is one. It comes from the
+   * network, or from your own server when you have one, and from nowhere else.
    */
-  picture({ picture }) {
-    if (typeof picture !== 'string') return '';
-    if (this.server) return /^\?picture=[\w.-]+$/.test(picture) ? this.server + picture : '';
-    return picture.startsWith(`${this.network}/`) ? picture : '';
+  picture({ picture, picture_light: light }, day = false) {
+    const good = at =>
+      typeof at === 'string' && (this.server ? /^\?picture=[\w.-]+$/.test(at) : at.startsWith(`${this.network}/`));
+    const at = [day && light, picture].find(good);
+    return at ? this.server + at : '';
   }
 
   /**
@@ -826,9 +828,10 @@ export class OpenAGate extends HTMLElement {
   #paint() {
     const [drawn, real] = this.gate.querySelectorAll('.beyond');
     this.gate.style.setProperty('--there', color(this.world.color));
-    drawn.innerHTML = skyline(this.world.address, this.world.color, !this.classList.contains('day'));
+    const day = this.classList.contains('day');
+    drawn.innerHTML = skyline(this.world.address, this.world.color, !day);
     // A real picture comes over the skyline once it is there. If the rules of the page keep it out, the skyline stays.
-    const at = this.network.picture(this.world);
+    const at = this.network.picture(this.world, day);
     if (real.getAttribute('src') === at) return;
     real.hidden = true;
     real.onload = () => (real.hidden = false);
@@ -849,7 +852,7 @@ export class OpenAGate extends HTMLElement {
     this.#lamps('');
     this.gate.scrollIntoView({ block: 'nearest', behavior: still.matches ? 'auto' : 'smooth' });
     // While the lamps go on, its picture is on the way already.
-    const at = this.network.picture(this.#book.find(w => w.address === address) ?? {});
+    const at = this.network.picture(this.#book.find(w => w.address === address) ?? {}, this.classList.contains('day'));
     if (at) Object.assign(new Image(), { referrerPolicy: 'no-referrer', src: at });
     // The way in never comes out of the phone book, which may be old. The network says it now.
     const asked = this.network.world(address);

@@ -3,6 +3,17 @@
 File headers (`@version` / `@updated`) record the release that last modified
 each file, not the current release.
 
+## v1.5.0 (12-31-2026)
+
+The picture behind a gate fits the light: a world can have a second one for light mode.
+
+- Your world has a dark and a light mode? Then lay `openagate-light.jpg`
+  beside the first picture. Whoever looks in light mode sees that one.
+  PICTURE.md says how. With one picture everything stays as it was.
+- The gate, the server part and the door know both.
+- What you built yourself can say which version it matches. Then you see on
+  My world when there is something new to look at. UPDATE.md says how.
+
 ## v1.4.0 (12-31-2026)
 
 Gate and door say their version, so you see on My world when something newer is out.

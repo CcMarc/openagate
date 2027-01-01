@@ -17,7 +17,7 @@
  * @author      Marcopolo
  * @copyright   2026
  * @license     MIT License - https://github.com/CcMarc/openagate/blob/main/LICENSE.md
- * @version     1.4.0
+ * @version     1.5.0
  * @updated     12-31-2026
  * @github      https://github.com/CcMarc/openagate
  */
@@ -25,7 +25,7 @@ import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-const VERSION = '1.4.0';
+const VERSION = '1.5.0';
 const network = process.env.OPENAGATE_NETWORK ?? 'https://openagate.com';
 const key = process.env.OPENAGATE_KEY ?? '';
 const port = Number(process.env.PORT ?? 8080);
@@ -58,11 +58,13 @@ let silent = 0;
 
 /**
  * The way into a private world comes with its pass, so its address is not for the page. And its
- * picture comes by way of this server, so that the browser talks to nobody else.
+ * pictures come by way of this server, so that the browser talks to nobody else.
  */
-function forPage({ url, picture, ...w }) {
-  const name = String(picture ?? '').replace(`${network}/pictures/`, '');
-  if (picture !== undefined) w.picture = PICTURE.test(name) ? `?picture=${name}` : '';
+function forPage({ url, ...w }) {
+  for (const which of ['picture', 'picture_light'].filter(which => which in w)) {
+    const name = String(w[which]).replace(`${network}/pictures/`, '');
+    w[which] = PICTURE.test(name) ? `?picture=${name}` : '';
+  }
   return w.door === 'open' ? { url, ...w } : w;
 }
 
