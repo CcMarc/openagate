@@ -4,6 +4,8 @@ You built something for yourself. It has your files in it, your mail, your custo
 
 This page is written for the AI that makes this copy. Its owner should read it too.
 
+**Is there nothing private in what you want to show?** A short film, a page to read, one feature that stands by itself: then you need no copy and no invented day. Put it on a host of its own, give it a way out (step 9 below), run the check, and choose who may come in.
+
 **It is the short way,** for a handful of pages. Your system is a large one, and a visitor should be able to go everywhere in it? Then read on in [DEMO.md](DEMO.md) afterwards. There a program walks through your system, writes every page down as a finished file, and checks them all. What stands here about the invented day and about what must not be in there holds for both.
 
 ## The rule behind all others

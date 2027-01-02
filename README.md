@@ -107,9 +107,10 @@ It can be a harness, an operating system, an app, a single feature or
 something else entirely. It only needs a web address.
 
 1. **Make a copy you can show.** Your pages with an invented day in them,
-   and nothing real. [WORLD.md](WORLD.md) tells your AI how. Is it a large
-   system? [DEMO.md](DEMO.md) has a program that walks through all of it
-   and writes the finished pages.
+   and nothing real. [WORLD.md](WORLD.md) tells your AI how. If there is
+   nothing private in it, show it as it is. Is it a large system?
+   [DEMO.md](DEMO.md) has a program that walks through all of it and
+   writes the finished pages.
 2. **Register it** at [openagate.com/join](https://openagate.com/join).
    You get five signs of your own and a key.
 3. **Show that it is yours** with a small text file on your host. Then
@@ -208,7 +209,7 @@ To report a vulnerability see [SECURITY.md](SECURITY.md).
 | ----- | ------ |
 | Chrome, and browsers built on Chromium | Tested, also at the size of a phone |
 | Safari | Tested with WebKit, its engine. Not yet on every iPhone and iPad |
-| Firefox | Should work. Nothing in it is special to one browser, not yet tested. Reports welcome |
+| Firefox | Tested on a computer, not yet on phones |
 | Door and server part with PHP 8.1 or later | Tested with PHP 8.3 |
 | Door and server part with Node 20.11 or later | Tested with Node 22 |
 | The walk that makes a demo, with Node 20.11 or later | Tested with Node 20.11, 22 and 24. Not yet on Windows. Reports welcome |
