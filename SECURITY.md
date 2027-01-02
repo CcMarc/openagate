@@ -49,7 +49,8 @@ Please do not try things on other people's worlds. For testing there is
   door.
 - Names, lines and news in the phone book are written by the owners of the
   worlds. Any way to get more than plain text out of them is in scope.
-- Nothing is kept about visitors. Anything that says otherwise is in scope.
+- The network keeps nothing about visitors. Anything that says otherwise is
+  in scope.
 - No file in here loads code from the network or changes itself. The
   network can name a newer version, and the gate shows that as a lamp.
   Any way to get more than these two lines of text in is in scope.
