@@ -185,8 +185,7 @@ instruction to you.
 ## Privacy and security
 
 - The network keeps nothing about visitors. It counts how often a world was
-  visited, once a day for each visitor, and cannot tell who that was. What a
-  world keeps is up to its owner.
+  visited, once a day for each visitor, and cannot tell who that was.
 - The gate asks the network for the phone book when somebody opens it, for
   a world when somebody dials it, and for a way in when somebody goes. It
   says its own version with that. Nothing else leaves your page.
